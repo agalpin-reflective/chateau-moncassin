@@ -127,7 +127,7 @@ Les champs manquants s'affichent « À compléter » en rouge sur les pages conc
 - `src/data/site.ts` : capital, siège, RCS, SIRET, TVA, directeur de la publication, email, téléphone, hébergeur
 - Conditions générales de vente (page `conditions`)
 - Durée de conservation des données de commande (page `confidentialite`)
-- Identifiants du contrat Up2pay e-Transactions pour ce site, clé publique de la banque et compte SMTP d'envoi des emails (voir Paiement)
+- Identifiants du contrat Up2pay e-Transactions pour ce site et clé publique de la banque (voir Paiement)
 - Durée de conservation des commandes enregistrées par l'API (aucune purge automatique pour l'instant)
 - Droits d'utilisation de la photo du château (source citée : tripadvisor.pt)
 - Photos originales du domaine si possible (vignes, chai, bouteilles du château)
