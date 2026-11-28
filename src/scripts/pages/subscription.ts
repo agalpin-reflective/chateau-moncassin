@@ -7,6 +7,8 @@ type Key = 'prenom' | 'nom' | 'adresse' | 'cp' | 'ville' | 'bprenom' | 'bnom' | 
 interface FormuleInfo {
   label: string;
   summary: string;
+  /** Vrai quand la formule comprend le tee shirt : sa taille est alors demandée. */
+  tee: boolean;
 }
 
 const MESSAGES = {
@@ -21,6 +23,7 @@ const MESSAGES = {
   emailEmpty: 'Indiquez votre adresse email.',
   emailBad: 'Cette adresse semble incomplète. Exemple : prenom.nom@exemple.fr',
   age: 'Cochez cette case pour confirmer votre majorité et accepter les conditions.',
+  taille: 'Choisissez la taille du tee shirt.',
 };
 /* Même règle que l'API : ni « & » ni « = », qui séparent les champs envoyés à la banque. */
 const EMAIL = /^[^\s@&=\x00-\x1f\x7f]+@[^\s@&=\x00-\x1f\x7f]+\.[^\s@&=\x00-\x1f\x7f]{2,}$/;
@@ -70,6 +73,11 @@ export function initSubscription(): void {
   const ticketContent = $('#t-content');
   const ticketGiver = $('#t-giver');
   const ticketGiverRow = $('#t-giver-row');
+  const ticketSize = $('#t-size');
+  const ticketSizeRow = $('#t-size-row');
+  const teeFields = $('#tee-fields', form);
+  const sizeRadios = $$<HTMLInputElement>('input[name="taille"]', form);
+  const sizeError = $('#e-taille', form);
   const giftFields = $('#gift-fields', form);
   const messageField = $<HTMLTextAreaElement>('#f-message', form);
   const complement = $<HTMLInputElement>('#f-complement', form);
@@ -82,6 +90,11 @@ export function initSubscription(): void {
   let submitted = false;
 
   const selected = () => $<HTMLInputElement>('input[name="formule"]:checked', form)?.value ?? 'decouverte';
+
+  const hasTee = () => formules[selected()]?.tee === true;
+  const selectedSize = () => sizeRadios.find((radio) => radio.checked)?.value ?? '';
+  /* La taille n'est demandée que si la formule choisie comprend le tee shirt. */
+  const sizeErrorText = () => (hasTee() && !selectedSize() ? MESSAGES.taille : '');
 
   const isGift = () => $<HTMLInputElement>('input[name="pour"]:checked', form)?.value === 'cadeau';
   const fullName = (first: HTMLInputElement, last: HTMLInputElement) => `${first.value.trim()} ${last.value.trim()}`.trim();
@@ -118,6 +131,28 @@ export function initSubscription(): void {
     }
   };
 
+  const showSizeError = (message: string) => {
+    if (!sizeError) return;
+    if (message) {
+      sizeError.innerHTML = dangerIcon;
+      const text = document.createElement('span');
+      text.textContent = message;
+      sizeError.appendChild(text);
+    } else {
+      sizeError.textContent = '';
+    }
+    sizeError.hidden = !message;
+  };
+
+  const updateSize = () => {
+    const size = selectedSize();
+    if (ticketSize) {
+      ticketSize.textContent = size ? `Taille ${size}` : 'Taille à choisir';
+      ticketSize.classList.toggle('is-empty', !size);
+    }
+    if (size) showSizeError('');
+  };
+
   /* Le ticket porte le nom qui figurera sur le certificat : l'acheteur, ou la personne à qui il offre le parrainage. */
   const updateName = () => {
     const gift = isGift();
@@ -147,6 +182,10 @@ export function initSubscription(): void {
     if (radio && !radio.checked) radio.checked = true;
     if (ticketFormule) ticketFormule.textContent = info.label;
     if (ticketContent) ticketContent.textContent = info.summary;
+    if (teeFields) teeFields.hidden = !info.tee;
+    if (ticketSizeRow) ticketSizeRow.hidden = !info.tee;
+    if (!info.tee) showSizeError('');
+    if (motion && animate) ScrollTrigger.refresh();
     if (motion && animate) gsap.fromTo([ticketFormule, ticketContent], { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.6, ease, stagger: 0.06 });
   };
 
@@ -164,10 +203,13 @@ export function initSubscription(): void {
   [fields.prenom, fields.nom, fields.bprenom, fields.bnom].forEach((field) => field.addEventListener('input', updateName));
   $$<HTMLInputElement>('input[name="pour"]', form).forEach((radio) => radio.addEventListener('change', () => setGift(radio.value === 'cadeau')));
   $$<HTMLInputElement>('input[name="formule"]', form).forEach((radio) => radio.addEventListener('change', () => setFormule(radio.value)));
+  sizeRadios.forEach((radio) => radio.addEventListener('change', updateSize));
   /* Formule choisie sur l'accueil, ou conservée par le navigateur au retour sur la page. */
   const params = new URLSearchParams(location.search);
   setFormule(params.get('formule') ?? selected(), false);
   setGift(params.get('pour') === 'cadeau' || isGift());
+  /* Taille conservée par le navigateur au retour sur la page. */
+  updateSize();
 
   const setBusy = (busy: boolean, label = idleLabel) => {
     submitButton.disabled = busy;
@@ -199,8 +241,12 @@ export function initSubscription(): void {
     const data = await response.json().catch(() => null);
     if (!response.ok || !data?.payment) {
       setBusy(false);
-      const field = API_FIELDS[String(data?.error?.details?.field ?? '')];
-      if (response.status === 400 && field) {
+      const refused = String(data?.error?.details?.field ?? '');
+      const field = API_FIELDS[refused];
+      if (response.status === 400 && refused === 'teeSize') {
+        showSizeError(MESSAGES.taille);
+        sizeRadios[0]?.focus();
+      } else if (response.status === 400 && field) {
         showError(field, errorFor(field) || data.error.message);
         fields[field].focus();
       } else {
@@ -232,6 +278,10 @@ export function initSubscription(): void {
     e.preventDefault();
     submitted = true;
     let firstInvalid: HTMLInputElement | null = null;
+    /* La taille vient avant les coordonnées dans le formulaire : elle est contrôlée la première, pour que le curseur aille au premier champ à corriger. */
+    const sizeMessage = sizeErrorText();
+    showSizeError(sizeMessage);
+    if (sizeMessage) firstInvalid = sizeRadios[0] ?? null;
     keys.forEach((key) => {
       const message = errorFor(key);
       showError(key, message);
@@ -263,6 +313,7 @@ export function initSubscription(): void {
         recipientLastName: fields.bnom.value.trim(),
         giftMessage: messageField?.value.trim() ?? '',
         deliveryAddress: delivery?.value.trim() ?? '',
+        teeSize: hasTee() ? selectedSize() : '',
         acceptTerms: fields.age.checked,
       });
       return;

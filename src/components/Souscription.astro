@@ -1,13 +1,13 @@
 ---
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
-import { formules, deliveryDelay } from '../data/content';
+import { formules, teeSizes, deliveryDelay } from '../data/content';
 import { site, paymentEnabled, apiUrl, formatPrice } from '../data/site';
 import { href } from '../lib/url';
 
 const first = formules[0];
 const formulesData = JSON.stringify(
-  Object.fromEntries(formules.map((f) => [f.id, { label: f.label, summary: f.summary }])),
+  Object.fromEntries(formules.map((f) => [f.id, { label: f.label, summary: f.summary, tee: f.tee }])),
 );
 ---
 <section class="sous" id="top" aria-labelledby="sous-title">
@@ -36,6 +36,19 @@ const formulesData = JSON.stringify(
                 </label>
               ))}
             </div>
+          </fieldset>
+          <fieldset id="tee-fields" hidden={!first.tee}>
+            <legend>La taille du tee shirt</legend>
+            <div class="sizes">
+              {teeSizes.map((size) => (
+                <label class="opt opt-size" for={`f-taille-${size}`}>
+                  <input type="radio" name="taille" id={`f-taille-${size}`} value={size} aria-describedby="e-taille" />
+                  <span class="opt-box"><strong>{size}</strong></span>
+                </label>
+              ))}
+            </div>
+            <p class="hint">Pour un cadeau, indiquez la taille de la personne qui le portera.</p>
+            <p class="err" id="e-taille" hidden></p>
           </fieldset>
           <fieldset>
             <legend>Ce parrainage est</legend>
@@ -173,6 +186,7 @@ const formulesData = JSON.stringify(
               <div id="t-giver-row" hidden><dt>Offert par</dt><dd id="t-giver"></dd></div>
               <div><dt>Formule</dt><dd id="t-formule">{first.label}</dd></div>
               <div><dt>Contenu</dt><dd id="t-content">{first.summary}</dd></div>
+              <div id="t-size-row" hidden={!first.tee}><dt>Tee shirt</dt><dd class="is-empty" id="t-size">Taille à choisir</dd></div>
               <div><dt>Durée</dt><dd>{site.offer.months} mois, sans renouvellement automatique</dd></div>
             </dl>
             <div class="perforation" aria-hidden="true"></div>

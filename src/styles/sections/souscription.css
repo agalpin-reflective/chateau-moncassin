@@ -19,6 +19,9 @@
 .opt:active .opt-box { border-color: var(--paper-3) }
 .opt input:checked + .opt-box { border-color: var(--gold); background: var(--gold-soft) }
 .opt input:focus-visible + .opt-box { outline: 2px solid var(--gold); outline-offset: 3px }
+.sizes { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-100); margin-bottom: var(--s-100) }
+.opt-size .opt-box { place-items: center; padding: var(--s-100) }
+.form fieldset > .err { margin-top: var(--s-75) }
 .f-row { display: grid; gap: var(--s-300) }
 @media (min-width: 560px) { .f-row { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
 .field { display: grid; gap: var(--s-75); min-width: 0 }
@@ -75,6 +78,7 @@
 .ticket-rows dd { min-width: 0; overflow-wrap: anywhere }
 .ticket-name { font-size: 20px; line-height: 28px; font-weight: 400 }
 .ticket-name.is-empty { color: var(--paper-hint) }
+.ticket-rows dd.is-empty { color: var(--paper-hint) }
 .perforation { height: 1px; border-top: 1px dashed var(--gold-line) }
 .ticket-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--s-100) }
 .ticket-price { font-size: 30px; line-height: 36px; font-weight: 400; font-variant-numeric: tabular-nums }

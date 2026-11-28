@@ -24,7 +24,12 @@ export interface Formule {
   items: { icon: string; text: string }[];
   summary: string;
   short: string;
+  /** Vrai quand la formule comprend le tee shirt : le formulaire demande alors sa taille. */
+  tee: boolean;
 }
+
+/** Tailles proposées pour le tee shirt. À garder alignées avec `TEE_SIZES` dans src/v1/catalogue.ts de l'API. */
+export const teeSizes = ['S', 'M', 'L', 'XL', 'XXL'] as const;
 
 export const formules: Formule[] = [
   {
@@ -41,6 +46,7 @@ export const formules: Formule[] = [
     ],
     summary: '6 bouteilles de découverte, 1 journée de vendanges, 1 repas pour une personne',
     short: '6 bouteilles de découverte',
+    tee: false,
   },
   {
     id: 'domaine',
@@ -57,6 +63,7 @@ export const formules: Formule[] = [
     ],
     summary: '3 bouteilles du domaine, 1 tee shirt Château Moncassin, 1 journée de vendanges, 1 repas pour une personne',
     short: '3 bouteilles et le tee shirt',
+    tee: true,
   },
 ];
 
