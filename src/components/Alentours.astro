@@ -20,6 +20,16 @@ const stay = perks[0];
           <div>
             <h3>{n.title}</h3>
             <p>{n.text}</p>
+            {n.links && (
+              <ul class="near-links">
+                {n.links.map((l) => (
+                  <li><a href={l.url} target="_blank" rel="noopener noreferrer">{l.label}<span class="sr-only"> (nouvel onglet)</span> <Icon name="arrow-right-up-linear" size="sm" /></a></li>
+                ))}
+              </ul>
+            )}
+            {n.map && (
+              <a class="near-map" href={n.map.url} target="_blank" rel="noopener noreferrer"><Icon name="map-point-linear" size="sm" /> {n.map.label}<span class="sr-only"> (Google Maps, nouvel onglet)</span></a>
+            )}
           </div>
         </li>
       ))}

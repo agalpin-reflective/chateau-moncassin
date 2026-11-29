@@ -7,6 +7,14 @@
 .near-icon { width: 48px; height: 48px; border-radius: var(--r-pill); border: 1px solid var(--gold-line); display: grid; place-items: center; color: var(--gold) }
 .near-item h3 { font-size: 24px; line-height: 32px }
 .near-item p { margin-top: var(--s-50); color: var(--paper-2) }
+.near-links { list-style: none; padding: 0; margin-top: var(--s-100); display: grid; justify-items: start }
+.near-links a { display: inline-flex; align-items: center; gap: var(--s-75); padding-block: var(--s-75); font-size: 14px; line-height: 20px; font-weight: 500; color: var(--paper); text-underline-offset: 3px; transition: color var(--dur-state) var(--ease) }
+.near-links .i { color: var(--gold) }
+.near-map { display: inline-flex; align-items: center; gap: var(--s-75); margin-top: var(--s-100); padding: var(--s-75) var(--s-200); border: 1px solid var(--gold-line); border-radius: var(--r-sm); font-size: 14px; line-height: 20px; font-weight: 500; color: var(--gold); text-decoration: none; transition: background-color var(--dur-state) var(--ease) }
+.near-map:active { background: var(--gold-soft) }
+@media (hover: hover) and (pointer: fine) { .near-map:hover { background: var(--gold-soft) } }
+.near-links a:active { color: var(--gold) }
+@media (hover: hover) and (pointer: fine) { .near-links a:hover { color: var(--gold) } }
 @media (min-width: 1024px) {
   .near-item { grid-template-columns: minmax(0, 1fr); gap: var(--s-400); padding: var(--s-400) }
   .near-item h3 { font-size: 30px; line-height: 36px }

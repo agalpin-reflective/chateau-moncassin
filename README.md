@@ -131,10 +131,10 @@ Les champs manquants s'affichent « À compléter » en rouge sur les pages conc
 - Durée de conservation des commandes enregistrées par l'API (aucune purge automatique pour l'instant)
 - Droits d'utilisation de la photo du château (source citée : tripadvisor.pt)
 - Photos originales du domaine si possible (vignes, chai, bouteilles du château)
-- Deux photos demandées par le château : une vue plus large du château (section Privilèges, `src/assets/chateau.jpg`) et une photo de vendanges avec le propriétaire (section Le parrainage, `src/assets/vendanges.jpg`)
+- Deux photos demandées par le château : une vue plus large du château (section Privilèges, `src/assets/chateau.jpg`) et une photo de vendanges avec le propriétaire (section Le parrainage, `src/assets/vigne.jpg`, aujourd'hui une photo du château prise l'été sur une grappe encore verte)
 - Adresse définitive du site, pour générer le QR code à imprimer (`node tools/make-qr.mjs https://… dossier`) : un code imprimé ne se corrige plus
 - Visuel définitif du tee shirt (la section de l'accueil montre un aperçu dessiné, non contractuel)
-- Section Casteljaloux : noms des établissements, distances et liens, si le château souhaite les afficher
+- Section Casteljaloux : distances, si le château souhaite les afficher (les liens des établissements sont dans `nearby`, `content.ts`)
 - Calendrier des travaux du vignoble (`stages` dans `content.ts`), repris d'une frise générique : à valider par le vigneron
 
 ## Règles éditoriales et visuelles

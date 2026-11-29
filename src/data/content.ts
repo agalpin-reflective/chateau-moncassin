@@ -238,20 +238,45 @@ export const tee = {
   note: 'Compris dans la formule domaine. Aperçu non contractuel : le modèle définitif peut différer.',
 };
 
-/** Autour du château : ce que l'on trouve à Casteljaloux. Liste fournie par le château, sans distance ni nom d'établissement. */
+/** Autour du château : ce que l'on trouve à Casteljaloux. Liste et liens fournis par le château, sans distance. */
 export const nearbyIntro = {
   eyebrow: 'Autour du château',
   title: 'Casteljaloux, à proximité du domaine',
   text: 'Votre journée de vendanges peut devenir un séjour. À proximité du château, Casteljaloux a de quoi remplir un week end entier.',
 };
 
-export const nearby = [
-  { icon: 'golf-linear', title: 'Le golf', text: 'Pour une partie avant ou après votre journée au domaine.' },
-  { icon: 'bath-linear', title: 'Le centre thermal', text: 'Pour un moment de détente après les vendanges.' },
-  { icon: 'home-smile-linear', title: 'Center Parcs', text: 'Pour prolonger le séjour en famille.' },
-  { icon: 'moon-stars-linear', title: 'Le casino', text: 'Pour finir la journée par une soirée de jeux.' },
+export interface NearbyPlace {
+  icon: string;
+  title: string;
+  text: string;
+  /** Sites des établissements, fournis par le château. Ils s'ouvrent dans un nouvel onglet. */
+  links?: { label: string; url: string }[];
+  /** Carte Google My Maps des lieux de la case (« Restaurants à Casteljaloux », sur le compte Google d'Antoine). Elle épingle La Vieille Auberge, Le Cass', L'Atelier Gourmand, La Brasserie des Cadets et Los Tios. */
+  map?: { label: string; url: string };
+}
+
+export const nearby: NearbyPlace[] = [
+  {
+    icon: 'golf-linear', title: 'Le golf', text: 'Pour une partie avant ou après votre journée au domaine.',
+    links: [{ label: 'Golf de Casteljaloux', url: 'https://www.golfdecasteljaloux.fr/' }],
+  },
+  {
+    icon: 'bath-linear', title: 'Le centre thermal', text: 'Pour un moment de détente après les vendanges.',
+    links: [{ label: 'Thermes de Casteljaloux', url: 'https://www.thermes-casteljaloux.com/' }],
+  },
+  {
+    icon: 'home-smile-linear', title: 'Center Parcs', text: 'Pour prolonger le séjour en famille.',
+    links: [{ label: 'Les Landes de Gascogne', url: 'https://www.centerparcs.fr/fr-fr/france/fp_LG_vacances-les-landes-de-gascogne' }],
+  },
+  {
+    icon: 'moon-stars-linear', title: 'Le casino', text: 'Pour finir la journée par une soirée de jeux.',
+    links: [{ label: 'Casino de Casteljaloux', url: 'https://casino-casteljaloux.com/' }],
+  },
   { icon: 'water-linear', title: 'Le lac', text: "Pour une promenade au bord de l'eau." },
-  { icon: 'chef-hat-linear', title: 'Les restaurants', text: 'Une multitude de tables pour prolonger la dégustation.' },
+  {
+    icon: 'chef-hat-linear', title: 'Les restaurants', text: 'Une multitude de tables pour prolonger la dégustation.',
+    map: { label: 'Voir les restaurants sur la carte', url: 'https://www.google.com/maps/d/viewer?mid=1CdH1quc0m963z3YA7fzkouOsfiLWG6o&ll=44.3145,0.0845&z=16' },
+  },
 ];
 
 export const steps = [
