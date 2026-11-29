@@ -132,6 +132,12 @@ export const vineMonths = [
   { initial: 'O', short: 'Oct', name: 'octobre' },
 ];
 
+/** Curseur du cadran des douze mois : l'intitulé lu par les lecteurs d'écran et l'invitation affichée au dessus. */
+export const yearDial = {
+  rangeLabel: "Mois de l'année de la vigne",
+  rangeHint: "Faites glisser pour parcourir l'année",
+};
+
 export interface Stage {
   from: number;
   to: number;

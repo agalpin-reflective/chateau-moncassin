@@ -34,7 +34,7 @@
 .dial-count { display: flex; align-items: baseline; gap: var(--s-50) }
 .dial-num { font-size: 30px; line-height: 36px; font-weight: 400; font-variant-numeric: tabular-nums }
 .dial-unit { font-size: 14px; line-height: 20px; color: var(--paper-2) }
-.annee.is-pinned .dial-unit { display: none }
+.annee.is-live .dial-unit { display: none }
 .stages { grid-area: stages; display: grid; gap: var(--s-400) }
 .stage { display: grid; gap: var(--s-75); max-width: 520px }
 .stage-when { font-size: 12px; line-height: 16px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold) }
@@ -46,29 +46,38 @@
 .stage-badge { display: inline-flex; align-items: center; gap: var(--s-75); justify-self: start; margin-top: var(--s-75); padding: var(--s-50) var(--s-100); border-radius: var(--r-pill); border: 1px solid var(--wine); color: var(--paper); font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase }
 .annee-note { grid-area: note; font-size: 14px; line-height: 20px; color: var(--paper-2); display: flex; align-items: center; gap: var(--s-75) }
 .annee-note .i { color: var(--gold) }
-/* Piste de défilement : un écran de cadran plus 2,6 écrans pour parcourir les douze mois. Le contenu reste collé en haut.
-   --annee-vh est la hauteur d'écran figée en pixels par year-dial.ts : la piste ne change pas de taille quand la barre du navigateur se replie. */
-.annee.is-pinned { height: calc(var(--annee-vh, 100svh) * 3.6); padding-block: 0 }
-.annee.is-pinned > .wrap { position: sticky; top: 0; height: var(--annee-vh, 100svh); display: flex; align-items: center; padding-block: var(--s-800) var(--s-300) }
-.annee.is-pinned .annee-grid { width: 100% }
-.annee.is-pinned .stages { grid-template-areas: 's' }
-.annee.is-pinned .stage { grid-area: s; opacity: 0; visibility: hidden; transform: translateY(24px); filter: blur(8px); transition: opacity var(--dur-panel) var(--ease), transform var(--dur-panel) var(--ease), filter var(--dur-panel) var(--ease), visibility 0s linear var(--dur-panel) }
-.annee.is-pinned .stage.is-active { opacity: 1; visibility: visible; transform: none; filter: none; transition: opacity var(--dur-panel) var(--ease), transform var(--dur-panel) var(--ease), filter var(--dur-panel) var(--ease), visibility 0s }
-.annee.is-pinned .dial-wrap { width: min(78vw, 300px, calc(var(--annee-vh, 100svh) * 0.38)) }
-/* Flou animé trop coûteux pour un GPU de téléphone pendant le défilement. */
-@media (pointer: coarse) { .annee.is-pinned .stage { filter: none } }
-.annee.is-pinned .annee-grid { gap: var(--s-200) }
-/* En colonne unique, le cadran épinglé doit tenir dans un écran : la note passe à la trappe, et les travaux aussi sur les écrans courts. */
-@media (max-width: 1023px) {
-  .annee.is-pinned .annee-note { display: none }
-  .annee.is-pinned.is-compact .stage-works { display: none }
-  .annee.is-pinned.is-compact .dial-wrap { width: min(78vw, 300px, calc(var(--annee-vh, 100svh) * 0.32)) }
-}
+/* Cadran piloté (classe posée par year-dial.ts) : une seule étape affichée à la fois, celle du mois courant.
+   La section garde sa hauteur naturelle et défile comme les autres : rien n'est épinglé.
+   Les étapes partagent une même case de grille, qui prend la hauteur de la plus longue : le bloc ne saute pas d'un mois à l'autre. */
+.annee.is-live .annee-grid { grid-template-areas: 'head' 'dial' 'range' 'stages' 'note' }
+.annee.is-live .stages { grid-template-areas: 's' }
+.annee.is-live .stage { grid-area: s; opacity: 0; visibility: hidden; transform: translateY(24px); filter: blur(8px); transition: opacity var(--dur-panel) var(--ease), transform var(--dur-panel) var(--ease), filter var(--dur-panel) var(--ease), visibility 0s linear var(--dur-panel) }
+.annee.is-live .stage.is-active { opacity: 1; visibility: visible; transform: none; filter: none; transition: opacity var(--dur-panel) var(--ease), transform var(--dur-panel) var(--ease), filter var(--dur-panel) var(--ease), visibility 0s }
+/* Flou animé trop coûteux pour un GPU de téléphone. */
+@media (pointer: coarse) { .annee.is-live .stage { filter: none } }
+/* Le curseur : un trait fin et un point doré, comme l'aiguille du cadran. La zone de saisie fait 44 px de haut pour le doigt,
+   et ne capte que le geste horizontal (pan-y laisse la page défiler). Le remplissage suit --p, la position du curseur de 0 à 1. */
+.dial-range { grid-area: range; display: grid; width: 100%; max-width: 520px; justify-self: center }
+.dial-range[hidden] { display: none }
+.dial-range-hint { display: flex; align-items: center; justify-content: center; gap: var(--s-75); font-size: 12px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--paper-2) }
+.dial-range-hint .i { color: var(--gold) }
+.dial-slider { --p: 0; -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; padding: 0; background: transparent; cursor: grab; touch-action: pan-y }
+.dial-slider:active { cursor: grabbing }
+.dial-slider::-webkit-slider-runnable-track { height: 2px; border-radius: var(--r-pill); background: linear-gradient(90deg, var(--gold) calc(var(--p) * 100%), var(--line-strong) calc(var(--p) * 100%)) }
+.dial-slider::-moz-range-track { height: 2px; border-radius: var(--r-pill); background: var(--line-strong) }
+.dial-slider::-moz-range-progress { height: 2px; border-radius: var(--r-pill); background: var(--gold) }
+.dial-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin-top: -7px; border: 0; border-radius: var(--r-pill); background: var(--gold); box-shadow: 0 0 0 7px var(--gold-soft), 0 0 0 8px var(--gold-line); transition: box-shadow var(--dur-state) var(--ease) }
+.dial-slider::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: var(--r-pill); background: var(--gold); box-shadow: 0 0 0 7px var(--gold-soft), 0 0 0 8px var(--gold-line); transition: box-shadow var(--dur-state) var(--ease) }
+.dial-slider:active::-webkit-slider-thumb { box-shadow: 0 0 0 10px var(--gold-soft), 0 0 0 11px var(--gold-line) }
+.dial-slider:active::-moz-range-thumb { box-shadow: 0 0 0 10px var(--gold-soft), 0 0 0 11px var(--gold-line) }
+.dial-months { list-style: none; margin: calc(-1 * var(--s-75)) 0 0; padding: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); text-align: center; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--paper-2) }
+.dial-months li { transition: color var(--dur-panel) var(--ease) }
+.dial-months li.is-on { color: var(--gold) }
 @media (min-width: 1024px) {
   .annee-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); grid-template-areas: 'dial head' 'dial stages' 'dial note'; column-gap: var(--s-900); row-gap: var(--s-400); align-content: center; align-items: start }
   .dial-wrap { width: min(560px, 100%) }
-  .annee.is-pinned .dial-wrap { width: min(540px, 100%, calc(var(--annee-vh, 100svh) * 0.7)) }
-  .annee.is-pinned .annee-grid { row-gap: var(--s-400); align-items: center }
+  .annee.is-live .annee-grid { grid-template-areas: 'dial head' 'dial range' 'dial stages' 'dial note'; align-items: center }
+  .dial-range { justify-self: start }
   .annee-head { align-self: end }
   .annee-note { align-self: start }
   .stage h3 { font-size: 36px; line-height: 40px }

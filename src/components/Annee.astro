@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import Vine from './Vine.astro';
-import { stages, vineMonths } from '../data/content';
+import { stages, vineMonths, yearDial } from '../data/content';
 
 /* Cadran de 600 × 600 : novembre en haut (début de l'année de la vigne), sens horaire, un mois = 30°. */
 const C = 300;
@@ -29,7 +29,7 @@ const dialTitle =
   ". Au centre, le pied de vigne change au fil des saisons.";
 
 ---
-<section class="annee" id="annee" aria-labelledby="annee-title" data-months={JSON.stringify(vineMonths.map((m) => m.short))}>
+<section class="annee" id="annee" aria-labelledby="annee-title" data-months={JSON.stringify(vineMonths.map((m) => m.short))} data-month-names={JSON.stringify(vineMonths.map((m) => m.name))}>
   <div class="wrap">
     <div class="annee-grid">
       <div class="annee-head">
@@ -66,6 +66,15 @@ const dialTitle =
           <span class="dial-kicker" id="dial-kicker">Parrainage</span>
           <span class="dial-count"><span class="dial-num" id="dial-num">12</span><span class="dial-unit">mois</span></span>
         </div>
+      </div>
+
+      {/* Curseur des douze mois : masqué tant que le script ne pilote pas le cadran (sans script ou en mouvement réduit, toutes les étapes sont listées). */}
+      <div class="dial-range" hidden>
+        <p class="dial-range-hint" aria-hidden="true"><Icon name="alt-arrow-left-linear" size="sm" /> {yearDial.rangeHint} <Icon name="alt-arrow-right-linear" size="sm" /></p>
+        <input class="dial-slider" id="dial-range" type="range" min="0" max="12" step="0.05" value="0" aria-label={yearDial.rangeLabel} />
+        <ol class="dial-months" aria-hidden="true">
+          {vineMonths.map((month) => <li>{month.initial}</li>)}
+        </ol>
       </div>
 
       <ol class="stages">

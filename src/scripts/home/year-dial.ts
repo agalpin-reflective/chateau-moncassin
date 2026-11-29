@@ -4,17 +4,14 @@ import { createVine } from './vine';
 
 const CENTER = 300;
 const RADIUS = 236;
-/** En dessous de cette hauteur, le cadran épinglé ne tient pas à l'écran : les étapes s'affichent en liste. */
-const MIN_PIN_HEIGHT = 700;
-/** Sous cette hauteur, le cadran épinglé se passe de la ligne des travaux pour tenir dans l'écran d'un téléphone. */
-const COMPACT_HEIGHT = 840;
+/** Fin de la course pilotée par le défilement, en part d'année : mi septembre, en pleines vendanges. */
+const SCROLL_END = 10.5 / 12;
 
 /**
- * Cadran des douze mois de la vigne. Sur un écran assez haut, la section est épinglée et le défilement
- * fait avancer l'aiguille de novembre à octobre. Sinon, toutes les étapes restent affichées.
- * L'épinglage est un position: sticky en CSS, composité par le navigateur : un pin ScrollTrigger
- * repositionne l'élément depuis JavaScript et tremble sur Safari iOS, où le défilement tourne sur un autre fil.
- * ScrollTrigger ne fait que lire la progression.
+ * Cadran des douze mois de la vigne. La section défile comme les autres, sans épinglage : pendant qu'elle traverse l'écran,
+ * le défilement fait avancer l'aiguille de novembre aux vendanges. Un curseur permet de parcourir soi même les douze mois ;
+ * dès qu'on y touche, il prend la main et le défilement ne pilote plus rien.
+ * Sans script ou en mouvement réduit, le curseur reste masqué et toutes les étapes sont listées.
  */
 export function initYearDial(): void {
   const section = $('#annee');
@@ -23,12 +20,20 @@ export function initYearDial(): void {
   const heads = $$<SVGCircleElement>('.dial .head circle');
   const labels = $$<SVGTextElement>('.dial .mlabel');
   const stages = $$('.stage', section);
+  const titles = stages.map((s) => $('h3', s)?.textContent ?? '');
   const num = $('#dial-num');
   const kicker = $('#dial-kicker');
+  const rangeWrap = $('.dial-range', section);
+  const range = $<HTMLInputElement>('#dial-range');
+  const marks = $$('.dial-months li', section);
   const bounds = stages.map((s) => Number(s.dataset.to));
   const months = JSON.parse(section.dataset.months ?? '[]') as string[];
+  const names = JSON.parse(section.dataset.monthNames ?? '[]') as string[];
   const vine = createVine(section);
   let current = -1;
+  /** Vrai dès que l'utilisateur a déplacé le curseur : le défilement ne pilote plus le cadran. */
+  let manual = false;
+  let spoken = '';
 
   const set = (value: number) => {
     const p = Math.min(1, Math.max(0, value));
@@ -41,9 +46,11 @@ export function initYearDial(): void {
       c.setAttribute('cy', y);
     });
     const month = p * 12;
-    const label = months[Math.min(11, Math.floor(month))];
+    const monthIndex = Math.min(11, Math.floor(month));
+    const label = months[monthIndex];
     if (num && label && num.textContent !== label) num.textContent = label;
     labels.forEach((l, i) => l.classList.toggle('is-on', i < month));
+    marks.forEach((m, i) => m.classList.toggle('is-on', i < month));
     vine?.seek(month);
     let index = stages.length - 1;
     for (let i = 0; i < bounds.length; i++) {
@@ -56,97 +63,59 @@ export function initYearDial(): void {
       current = index;
       stages.forEach((s, i) => s.classList.toggle('is-active', i === index));
     }
+    if (range) {
+      /* Tant que le défilement pilote, le curseur suit l'aiguille ; ensuite c'est l'utilisateur qui le place. */
+      if (!manual) range.value = String(month);
+      range.style.setProperty('--p', String(Number(range.value) / 12));
+      const text = `${names[monthIndex] ?? label} : ${titles[index]}`;
+      if (text !== spoken) {
+        spoken = text;
+        range.setAttribute('aria-valuetext', text);
+      }
+    }
   };
 
-  const staticMode = () => {
+  if (!motion || !range || !rangeWrap) {
     if (kicker) kicker.textContent = 'Parrainage';
     set(1);
     if (num) num.textContent = '12';
     stages.forEach((s) => s.classList.add('is-active'));
     vine?.ripe();
-    current = -1;
-  };
-
-  if (!motion) {
-    staticMode();
     return;
   }
 
-  /* Hauteur du petit viewport (barres du navigateur affichées), lue une fois dans une sonde en svh. */
-  const smallViewport = () => {
-    const probe = document.createElement('div');
-    probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
-    document.body.appendChild(probe);
-    const height = probe.offsetHeight || window.innerHeight;
-    probe.remove();
-    return height;
-  };
+  section.classList.add('is-live');
+  rangeWrap.hidden = false;
+  if (kicker) kicker.textContent = 'Mois';
+  set(0);
 
-  const pin = () => {
-    section.classList.add('is-pinned');
-    if (kicker) kicker.textContent = 'Mois';
-    current = -1;
-    set(0);
-    let target = 0;
-    let value = 0;
-    const trigger = ScrollTrigger.create({
-      trigger: section,
-      start: 'top top',
-      end: 'bottom bottom',
-      invalidateOnRefresh: true,
-      onUpdate: (self) => {
-        target = self.progress;
-      },
-    });
-    const tick = () => {
-      if (Math.abs(target - value) < 0.0004) {
-        if (value !== target) {
-          value = target;
-          set(value);
-        }
-        return;
-      }
-      value += (target - value) * 0.14;
-      set(value);
-    };
-    gsap.ticker.add(tick);
-    return () => {
-      gsap.ticker.remove(tick);
+  let target = 0;
+  let value = 0;
+  const trigger = ScrollTrigger.create({
+    trigger: $('.dial-wrap', section) ?? section,
+    start: 'top 85%',
+    end: 'center 45%',
+    onUpdate: (self) => {
+      if (!manual) target = self.progress * SCROLL_END;
+    },
+  });
+  range.addEventListener('input', () => {
+    if (!manual) {
+      manual = true;
       trigger.kill();
-      section.classList.remove('is-pinned');
-    };
-  };
-
-  /*
-   * Le choix entre cadran épinglé et liste dépend de la hauteur de l'écran, et la piste de défilement est figée en pixels.
-   * Les deux ne suivent pas la hauteur en direct : sur téléphone, la barre du navigateur qui se replie change cette hauteur
-   * pendant le geste (Chrome et Edge redimensionnent la page), et la section changerait de taille sous le doigt,
-   * ce qui bloque ou fait sauter le défilement. Au doigt, on ne recalcule que si la largeur change (rotation).
-   */
-  const coarse = window.matchMedia('(pointer: coarse)').matches;
-  let unpin: (() => void) | null = null;
-  let width = window.innerWidth;
-  const apply = () => {
-    const height = smallViewport();
-    section.style.setProperty('--annee-vh', `${height}px`);
-    const tall = height >= MIN_PIN_HEIGHT;
-    section.classList.toggle('is-compact', height < COMPACT_HEIGHT);
-    if (tall && !unpin) unpin = pin();
-    if (!tall) {
-      unpin?.();
-      unpin = null;
-      staticMode();
     }
-  };
-  apply();
-  let timer = 0;
-  window.addEventListener('resize', () => {
-    if (coarse && window.innerWidth === width) return;
-    width = window.innerWidth;
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => {
-      apply();
-      ScrollTrigger.refresh();
-    }, 200);
+    target = Number(range.value) / 12;
+  });
+  /* L'aiguille rattrape sa cible en douceur : un peu plus vite sous le doigt qu'au défilement. */
+  gsap.ticker.add(() => {
+    if (Math.abs(target - value) < 0.0004) {
+      if (value !== target) {
+        value = target;
+        set(value);
+      }
+      return;
+    }
+    value += (target - value) * (manual ? 0.24 : 0.14);
+    set(value);
   });
 }
