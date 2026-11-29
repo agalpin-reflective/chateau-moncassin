@@ -17,7 +17,7 @@ export function initChoreography(): void {
     gsap.fromTo('.principe-frame', { clipPath: 'inset(12% 10% 12% 10% round 2px)' }, { clipPath: 'inset(0% 0% 0% 0% round 2px)', ease: 'none', scrollTrigger: { trigger: '.principe-media', start: 'top 92%', end: 'top 35%', scrub: 0.8 } });
     gsap.fromTo('.principe-frame img', { scale: 1.18 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.principe-media', start: 'top bottom', end: 'bottom top', scrub: 0.8 } });
     gsap.fromTo('.stamp svg', { rotation: 0 }, { rotation: 300, ease: 'none', scrollTrigger: { trigger: '.principe', start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
-    gsap.fromTo('.priv-frame img', { scale: 1.2, yPercent: -4 }, { scale: 1.1, yPercent: 4, ease: 'none', scrollTrigger: { trigger: '.priv-frame', start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.fromTo('.priv-frame img', { scale: 1.12 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.priv-frame', start: 'top bottom', end: 'bottom top', scrub: true } });
   }
 
   initYearDial();

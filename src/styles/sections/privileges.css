@@ -3,7 +3,8 @@
 /* Largeur explicite : sans elle, la hauteur maximale et le ratio rétrécissent le cadre au lieu de rogner la photo. */
 .priv-frame { width: 100%; overflow: hidden; aspect-ratio: 4 / 3; max-height: 82svh }
 @media (min-width: 768px) { .priv-frame { aspect-ratio: 1548 / 860 } }
-.priv-frame img { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 40% }
+/* Ancrée en haut : les tours touchent le bord de la photo, tout rognage doit se faire par le bas et les côtés. */
+.priv-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform-origin: 50% 0 }
 .priv-media figcaption { padding-top: var(--s-100); font-size: 12px; line-height: 16px; color: var(--paper-2) }
 .priv-body { display: grid; gap: var(--s-600) }
 .priv-media { margin-top: var(--s-600) }

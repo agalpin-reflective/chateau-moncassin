@@ -1,6 +1,6 @@
 ---
 import { Picture } from 'astro:assets';
-import vendanges from '../assets/vendanges.jpg';
+import vigne from '../assets/vigne.jpg';
 import Logo from './Logo.astro';
 import { site, formatPrice } from '../data/site';
 ---
@@ -21,11 +21,11 @@ import { site, formatPrice } from '../data/site';
       <figure class="principe-media">
         <div class="principe-frame">
           <Picture
-            src={vendanges}
+            src={vigne}
             formats={['avif', 'webp']}
-            widths={[480, 760]}
+            widths={[480, 760, 1200]}
             sizes="(min-width: 1024px) 560px, 92vw"
-            alt="Une vendangeuse coupe une grappe de raisin noir sous le tronc noueux d'une vieille vigne"
+            alt="Étienne, accroupi dans un rang, écarte les feuilles d'un pied de vigne et soutient une grosse grappe de raisin encore vert"
             loading="lazy"
             decoding="async"
           />
@@ -34,7 +34,7 @@ import { site, formatPrice } from '../data/site';
           <svg viewBox="0 0 120 120"><defs><path id="stamp-c" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"></path></defs><text><textPath href="#stamp-c" textLength="286" lengthAdjust="spacing">LE CERCLE DES PARRAINS · CHÂTEAU MONCASSIN · </textPath></text></svg>
           <Logo size="sm" class="stamp-logo" />
         </div>
-        <figcaption>Le pied de vigne en fin d'été : un tronc noueux, des grappes mûres, la récolte qui commence.</figcaption>
+        <figcaption>Au cœur de l'été, Étienne contrôle les grappes encore vertes, pied après pied.</figcaption>
       </figure>
     </div>
   </div>

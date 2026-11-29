@@ -10,11 +10,12 @@
 .principe-frame { overflow: hidden; border-radius: var(--r-xs); aspect-ratio: 1 / 1 }
 .principe-frame img { width: 100%; height: 100%; object-fit: cover }
 .principe-media figcaption { margin-top: var(--s-100); font-size: 14px; line-height: 20px; color: var(--paper-2); max-width: 44ch }
-.stamp { position: absolute; right: var(--s-200); top: calc(-1 * var(--s-600)); width: 112px; height: 112px; border-radius: var(--r-pill); background: var(--ink); display: grid; place-items: center; color: var(--gold) }
+/* Sur téléphone le cachet se pose à gauche : à droite il recouvrirait le visage. */
+.stamp { position: absolute; left: var(--s-200); top: calc(-1 * var(--s-600)); width: 112px; height: 112px; border-radius: var(--r-pill); background: var(--ink); display: grid; place-items: center; color: var(--gold) }
 .stamp svg { position: absolute; inset: 0; width: 100%; height: 100% }
 .stamp text { fill: var(--gold); font-size: 10px; font-weight: 600; letter-spacing: 0.12em; font-family: var(--font) }
 .stamp-logo { position: relative; width: 48px }
 @media (min-width: 1024px) {
   .principe-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-900) }
-  .stamp { right: auto; left: calc(-1 * var(--s-600)); top: auto; bottom: var(--s-600); width: 128px; height: 128px }
+  .stamp { left: calc(-1 * var(--s-600)); top: auto; bottom: var(--s-600); width: 128px; height: 128px }
 }
