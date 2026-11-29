@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import { site, formatPrice } from '../data/site';
-import { deliveryDelay, hero } from '../data/content';
+import { deliveryDelay, deliveryIncluded, hero } from '../data/content';
 import { href } from '../lib/url';
 
 /* Le verre, vu de face dans un repère de 400 × 600 (le cadre affiché se resserre sur le dessin). Le vin est découpé par l'intérieur du ballon ;
@@ -22,7 +22,7 @@ const stem = 'M192 352C196 382 197 420 197 500C197 522 160 532 124 540M208 352C2
         </div>
         <ul class="hero-proof">
           <li><Icon name="check-circle-linear" size="sm" /> Sans renouvellement automatique</li>
-          <li><Icon name="check-circle-linear" size="sm" /> Livraison incluse, {deliveryDelay}</li>
+          <li><Icon name="check-circle-linear" size="sm" /> {deliveryIncluded}, {deliveryDelay}</li>
           <li><Icon name="check-circle-linear" size="sm" /> Deux formules au même tarif</li>
         </ul>
       </div>

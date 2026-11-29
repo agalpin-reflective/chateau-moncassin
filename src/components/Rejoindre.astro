@@ -2,6 +2,7 @@
 /** Dernière section de l'accueil : renvoie vers la page de souscription, où se trouve le formulaire. */
 import Icon from './Icon.astro';
 import { site, formatPrice } from '../data/site';
+import { shippingIncluded } from '../data/content';
 import { href } from '../lib/url';
 ---
 <section class="rejoindre" id="rejoindre" aria-labelledby="rejoindre-title">
@@ -13,7 +14,7 @@ import { href } from '../lib/url';
       <div class="rejoindre-cta" data-reveal>
         <a class="btn btn-primary" href={href('souscrire')}>Devenir parrain <Icon name="arrow-right-linear" class="i-arrow" /></a>
         <a class="btn btn-ghost" href={`${href('souscrire')}?pour=cadeau`}><Icon name="gift-linear" /> Offrir un parrainage</a>
-        <p class="rejoindre-price"><strong>{formatPrice(site.offer.priceTTC)}</strong> pour {site.offer.months} mois, expédition incluse</p>
+        <p class="rejoindre-price"><strong>{formatPrice(site.offer.priceTTC)}</strong> pour {site.offer.months} mois, {shippingIncluded}</p>
       </div>
     </div>
   </div>

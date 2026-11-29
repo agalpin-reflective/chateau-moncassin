@@ -25,15 +25,19 @@
 .f-row { display: grid; gap: var(--s-300) }
 @media (min-width: 560px) { .f-row { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
 .field { display: grid; gap: var(--s-75); min-width: 0 }
-.field input, .field textarea { width: 100%; min-width: 0; padding: var(--s-100) var(--s-200); border-radius: var(--r-md); border: 1px solid var(--line-strong); background: var(--ink-2); font-size: 16px; line-height: 24px; transition: border-color var(--dur-state) var(--ease), background-color var(--dur-state) var(--ease) }
+.field input, .field textarea, .field select { width: 100%; min-width: 0; padding: var(--s-100) var(--s-200); border-radius: var(--r-md); border: 1px solid var(--line-strong); background: var(--ink-2); font-size: 16px; line-height: 24px; transition: border-color var(--dur-state) var(--ease), background-color var(--dur-state) var(--ease) }
 .field input::placeholder { color: var(--paper-hint) }
 .field textarea { display: block; resize: vertical; min-height: 72px; font: inherit; color: inherit }
+/* Liste fermée (pays) : même boîte qu'un champ, la flèche native est remplacée par l'icône. */
+.select { position: relative; display: block }
+.field select { appearance: none; -webkit-appearance: none; padding-right: var(--s-600); font-family: inherit; color: inherit; cursor: pointer }
+.select .i { position: absolute; top: 50%; right: var(--s-200); transform: translateY(-50%); color: var(--paper-2); pointer-events: none }
 .optional { font-weight: 400; color: var(--paper-2) }
 .hint { font-size: 12px; line-height: 16px; color: var(--paper-2) }
 .gift-grid { display: grid; gap: var(--s-300) }
-@media (hover: hover) and (pointer: fine) { .field input:hover, .field textarea:hover { border-color: var(--paper-3) } }
-.field input:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-color: var(--gold) }
-.field input[aria-invalid='true'], .check input[aria-invalid='true'] { border-color: var(--error) }
+@media (hover: hover) and (pointer: fine) { .field input:hover, .field textarea:hover, .field select:hover { border-color: var(--paper-3) } }
+.field input:focus-visible, .field textarea:focus-visible, .field select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-color: var(--gold) }
+.field input[aria-invalid='true'], .field select[aria-invalid='true'], .check input[aria-invalid='true'] { border-color: var(--error) }
 .err { display: flex; align-items: center; gap: var(--s-75); font-size: 14px; line-height: 20px; color: var(--error) }
 .check { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--s-100); align-items: start }
 .check input { appearance: none; -webkit-appearance: none; width: 20px; height: 20px; margin: var(--s-25) 0 0; border-radius: var(--r-sm); border: 1px solid var(--line-strong); background: var(--ink-2); display: grid; place-items: center; cursor: pointer; transition: background-color var(--dur-state) var(--ease), border-color var(--dur-state) var(--ease) }

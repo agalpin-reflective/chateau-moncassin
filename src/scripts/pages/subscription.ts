@@ -3,12 +3,20 @@ import { gsap, ScrollTrigger, finePointer, motion } from '../lib/motion';
 import { ease } from '../lib/ease';
 import { newReference, saveOrder } from '../lib/order';
 
-type Key = 'prenom' | 'nom' | 'adresse' | 'cp' | 'ville' | 'bprenom' | 'bnom' | 'email' | 'age';
+type Key = 'prenom' | 'nom' | 'pays' | 'adresse' | 'cp' | 'ville' | 'bprenom' | 'bnom' | 'email' | 'age';
 interface FormuleInfo {
   label: string;
   summary: string;
   /** Vrai quand la formule comprend le tee shirt : sa taille est alors demandée. */
   tee: boolean;
+}
+/** Règle du code postal d'un pays livré (`deliveryCountries` dans content.ts). */
+interface CountryInfo {
+  zipLength: number;
+  zipPattern: string;
+  zipError: string;
+  extraCost: boolean;
+  extraCostZip?: string;
 }
 
 const MESSAGES = {
@@ -16,7 +24,7 @@ const MESSAGES = {
   nom: 'Indiquez votre nom.',
   adresse: 'Indiquez votre adresse.',
   cpEmpty: 'Indiquez votre code postal.',
-  cpBad: 'Le code postal compte cinq chiffres.',
+  pays: 'Choisissez un pays dans la liste.',
   ville: 'Indiquez votre ville.',
   bprenom: 'Indiquez le prénom de la personne.',
   bnom: 'Indiquez le nom de la personne.',
@@ -27,7 +35,6 @@ const MESSAGES = {
 };
 /* Même règle que l'API : ni « & » ni « = », qui séparent les champs envoyés à la banque. */
 const EMAIL = /^[^\s@&=\x00-\x1f\x7f]+@[^\s@&=\x00-\x1f\x7f]+\.[^\s@&=\x00-\x1f\x7f]{2,}$/;
-const ZIP = /^\d{5}$/;
 
 /** Messages affichés au retour de la page de paiement, ou quand la commande n'a pas pu être ouverte. */
 const ALERTS = {
@@ -38,7 +45,7 @@ const ALERTS = {
 };
 /** Champ du formulaire correspondant à chaque champ refusé par l'API. */
 const API_FIELDS: Record<string, Key> = {
-  firstName: 'prenom', lastName: 'nom', email: 'email', addressLine1: 'adresse', zipCode: 'cp', city: 'ville',
+  firstName: 'prenom', lastName: 'nom', email: 'email', addressLine1: 'adresse', zipCode: 'cp', city: 'ville', country: 'pays',
   recipientFirstName: 'bprenom', recipientLastName: 'bnom', acceptTerms: 'age',
 };
 
@@ -54,10 +61,12 @@ export function initSubscription(): void {
   if (!form) return;
 
   const formules = JSON.parse(form.dataset.formules ?? '{}') as Record<string, FormuleInfo>;
+  const countries = JSON.parse(form.dataset.countries ?? '{}') as Record<string, CountryInfo>;
   const api = form.dataset.api ?? '';
   const fields = {
     prenom: $<HTMLInputElement>('#f-prenom', form)!,
     nom: $<HTMLInputElement>('#f-nom', form)!,
+    pays: $<HTMLSelectElement>('#f-pays', form)!,
     adresse: $<HTMLInputElement>('#f-adresse', form)!,
     cp: $<HTMLInputElement>('#f-cp', form)!,
     ville: $<HTMLInputElement>('#f-ville', form)!,
@@ -75,6 +84,7 @@ export function initSubscription(): void {
   const ticketGiverRow = $('#t-giver-row');
   const ticketSize = $('#t-size');
   const ticketSizeRow = $('#t-size-row');
+  const ticketDelivery = $('#t-delivery');
   const teeFields = $('#tee-fields', form);
   const sizeRadios = $$<HTMLInputElement>('input[name="taille"]', form);
   const sizeError = $('#e-taille', form);
@@ -107,9 +117,14 @@ export function initSubscription(): void {
       if (!value) return MESSAGES.emailEmpty;
       return EMAIL.test(value) ? '' : MESSAGES.emailBad;
     }
+    /* Le pays est une liste fermée : toute autre valeur est refusée, ici comme par l'API. */
+    if (key === 'pays') return countries[value] ? '' : MESSAGES.pays;
     if (key === 'cp') {
       if (!value) return MESSAGES.cpEmpty;
-      return ZIP.test(value) ? '' : MESSAGES.cpBad;
+      const country = countries[fields.pays.value];
+      /* Sans pays reconnu, c'est le champ pays qui porte l'erreur. */
+      if (!country) return '';
+      return new RegExp(country.zipPattern).test(value) ? '' : country.zipError;
     }
     return value ? '' : MESSAGES[key];
   };
@@ -201,6 +216,22 @@ export function initSubscription(): void {
     });
   });
   [fields.prenom, fields.nom, fields.bprenom, fields.bnom].forEach((field) => field.addEventListener('input', updateName));
+  /* Le récapitulatif dit si l'adresse saisie entraîne des frais de livraison supplémentaires (Belgique, Luxembourg, outre mer). */
+  const updateDelivery = () => {
+    const country = countries[fields.pays.value];
+    const zip = fields.cp.value.trim();
+    const extra = Boolean(country && (country.extraCost || (country.extraCostZip && new RegExp(country.extraCostZip).test(zip))));
+    if (ticketDelivery) ticketDelivery.textContent = (extra ? ticketDelivery.dataset.extra : ticketDelivery.dataset.included) ?? '';
+  };
+  fields.cp.addEventListener('input', updateDelivery);
+  /* Le code postal suit le pays : sa longueur, puis sa règle si une erreur est déjà affichée. */
+  const updateCountry = () => {
+    const country = countries[fields.pays.value];
+    if (country) fields.cp.maxLength = country.zipLength;
+    updateDelivery();
+    if (submitted) (['pays', 'cp'] as Key[]).forEach((key) => showError(key, errorFor(key)));
+  };
+  fields.pays.addEventListener('change', updateCountry);
   $$<HTMLInputElement>('input[name="pour"]', form).forEach((radio) => radio.addEventListener('change', () => setGift(radio.value === 'cadeau')));
   $$<HTMLInputElement>('input[name="formule"]', form).forEach((radio) => radio.addEventListener('change', () => setFormule(radio.value)));
   sizeRadios.forEach((radio) => radio.addEventListener('change', updateSize));
@@ -208,8 +239,9 @@ export function initSubscription(): void {
   const params = new URLSearchParams(location.search);
   setFormule(params.get('formule') ?? selected(), false);
   setGift(params.get('pour') === 'cadeau' || isGift());
-  /* Taille conservée par le navigateur au retour sur la page. */
+  /* Taille et pays conservés par le navigateur au retour sur la page. */
   updateSize();
+  updateCountry();
 
   const setBusy = (busy: boolean, label = idleLabel) => {
     submitButton.disabled = busy;
@@ -277,7 +309,7 @@ export function initSubscription(): void {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     submitted = true;
-    let firstInvalid: HTMLInputElement | null = null;
+    let firstInvalid: HTMLElement | null = null;
     /* La taille vient avant les coordonnées dans le formulaire : elle est contrôlée la première, pour que le curseur aille au premier champ à corriger. */
     const sizeMessage = sizeErrorText();
     showSizeError(sizeMessage);
@@ -288,7 +320,7 @@ export function initSubscription(): void {
       if (message && !firstInvalid) firstInvalid = fields[key];
     });
     if (firstInvalid) {
-      (firstInvalid as HTMLInputElement).focus();
+      (firstInvalid as HTMLElement).focus();
       return;
     }
 
@@ -308,6 +340,7 @@ export function initSubscription(): void {
         addressLine2: complement?.value.trim() ?? '',
         zipCode: fields.cp.value.trim(),
         city: fields.ville.value.trim(),
+        country: fields.pays.value,
         isGift: gift,
         recipientFirstName: fields.bprenom.value.trim(),
         recipientLastName: fields.bnom.value.trim(),

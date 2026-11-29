@@ -1,13 +1,17 @@
 ---
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
-import { formules, teeSizes, deliveryDelay } from '../data/content';
+import { formules, teeSizes, deliveryDelay, deliveryCountries, deliveryZone, deliveryIncluded, shippingIncluded, deliveryExtra, deliveryExtraShort } from '../data/content';
 import { site, paymentEnabled, apiUrl, formatPrice } from '../data/site';
 import { href } from '../lib/url';
 
 const first = formules[0];
 const formulesData = JSON.stringify(
   Object.fromEntries(formules.map((f) => [f.id, { label: f.label, summary: f.summary, tee: f.tee }])),
+);
+const defaultCountry = deliveryCountries[0];
+const countriesData = JSON.stringify(
+  Object.fromEntries(deliveryCountries.map((c) => [c.code, { zipLength: c.zipLength, zipPattern: c.zipPattern, zipError: c.zipError, extraCost: c.extraCost, extraCostZip: c.extraCostZip }])),
 );
 ---
 <section class="sous" id="top" aria-labelledby="sous-title">
@@ -16,13 +20,14 @@ const formulesData = JSON.stringify(
       <div class="sous-copy">
         <p class="eyebrow">Rejoindre le cercle</p>
         <h1 class="h2" id="sous-title">Devenir parrain d'un pied de vigne</h1>
-        <p>Choisissez votre formule et indiquez le nom du parrain. {site.offer.months} mois de parrainage pour {formatPrice(site.offer.priceTTC)}, expédition incluse, sans renouvellement automatique.</p>
+        <p>Choisissez votre formule et indiquez le nom du parrain. {site.offer.months} mois de parrainage pour {formatPrice(site.offer.priceTTC)}, {shippingIncluded}, sans renouvellement automatique.</p>
 
         <form
           class="form"
           id="form"
           novalidate
           data-formules={formulesData}
+          data-countries={countriesData}
           data-api={paymentEnabled ? apiUrl : ''}
         >
           <p class="form-alert" id="form-alert" role="alert" tabindex="-1" hidden></p>
@@ -79,6 +84,17 @@ const formulesData = JSON.stringify(
             <legend>Votre adresse</legend>
             <div class="gift-grid">
               <div class="field">
+                <label for="f-pays">Pays</label>
+                <span class="select">
+                  <select id="f-pays" name="pays" autocomplete="country" required aria-describedby="h-pays e-pays">
+                    {deliveryCountries.map((country, i) => <option value={country.code} selected={i === 0}>{country.name}</option>)}
+                  </select>
+                  <Icon name="alt-arrow-down-linear" size="sm" />
+                </span>
+                <p class="hint" id="h-pays">Nous livrons uniquement {deliveryZone}. {deliveryExtra}</p>
+                <p class="err" id="e-pays" hidden></p>
+              </div>
+              <div class="field">
                 <label for="f-adresse">Adresse</label>
                 <input id="f-adresse" name="adresse" type="text" autocomplete="address-line1" required aria-describedby="e-adresse" />
                 <p class="err" id="e-adresse" hidden></p>
@@ -90,7 +106,7 @@ const formulesData = JSON.stringify(
               <div class="f-row">
                 <div class="field">
                   <label for="f-cp">Code postal</label>
-                  <input id="f-cp" name="cp" type="text" autocomplete="postal-code" inputmode="numeric" maxlength="5" required aria-describedby="e-cp" />
+                  <input id="f-cp" name="cp" type="text" autocomplete="postal-code" inputmode="numeric" maxlength={defaultCountry.zipLength} required aria-describedby="e-cp" />
                   <p class="err" id="e-cp" hidden></p>
                 </div>
                 <div class="field">
@@ -99,7 +115,7 @@ const formulesData = JSON.stringify(
                   <p class="err" id="e-ville" hidden></p>
                 </div>
               </div>
-              <p class="hint">Vos bouteilles sont livrées à cette adresse, en France, {deliveryDelay}.</p>
+              <p class="hint">Vos bouteilles sont livrées à cette adresse, {deliveryDelay}.</p>
             </div>
           </fieldset>
           <fieldset class="gift" id="gift-fields" hidden>
@@ -125,7 +141,7 @@ const formulesData = JSON.stringify(
               <div class="field">
                 <label for="f-livraison">Adresse de livraison du cadeau <span class="optional">facultatif</span></label>
                 <textarea id="f-livraison" name="livraison" rows="3" maxlength="400" aria-describedby="h-livraison"></textarea>
-                <p class="hint" id="h-livraison">À remplir si les bouteilles doivent être livrées chez la personne plutôt que chez vous.</p>
+                <p class="hint" id="h-livraison">À remplir si les bouteilles doivent être livrées chez la personne plutôt que chez vous. Indiquez le pays : la livraison se fait uniquement {deliveryZone}. {deliveryExtra}</p>
               </div>
             </div>
           </fieldset>
@@ -192,7 +208,7 @@ const formulesData = JSON.stringify(
             <div class="perforation" aria-hidden="true"></div>
             <div class="ticket-foot">
               <p class="ticket-price">{formatPrice(site.offer.priceTTC)}</p>
-              <p>Livraison incluse, {deliveryDelay}</p>
+              <p id="t-delivery" data-included={`${deliveryIncluded}, ${deliveryDelay}`} data-extra={deliveryExtraShort}>{deliveryIncluded}, {deliveryDelay}</p>
             </div>
           </div>
         </div>

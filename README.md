@@ -56,7 +56,7 @@ L'API vit dans son propre dépôt, privé : `agalpin-reflective/chateau-moncassi
 
 Pour essayer le paiement en local : lancer l'API depuis son dépôt (`npm run start:dev`, port 4100), puis créer ici un `.env` avec `PUBLIC_PAYMENT_ENABLED=true`. Le serveur de développement du site relaie `/api` vers `localhost:4100`. La banque ne peut pas notifier une machine locale : le passage à « payée » se teste sur un serveur joignable.
 
-Le prix et les formules de l'API (`src/v1/catalogue.ts`) doivent rester alignés avec `src/data/site.ts` et `src/data/content.ts`.
+Le prix, les formules et les pays livrés de l'API (`src/v1/catalogue.ts`) doivent rester alignés avec `src/data/site.ts` et `src/data/content.ts`. La livraison est limitée à la France (outre mer compris), à la Belgique et au Luxembourg (`deliveryCountries`) : le formulaire refuse tout autre pays, et l'API doit imposer la même liste. Le prix est le même partout ; le site annonce, sans les chiffrer, des frais de livraison supplémentaires pour la Belgique, le Luxembourg et l'outre mer.
 
 ### Certificat de parrainage
 

@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site, formatPrice } from '../data/site';
-import { formules, perks, deliveryDelay } from '../data/content';
+import { formules, perks, deliveryDelay, deliveryZone, deliveryExtra } from '../data/content';
 import { href } from '../lib/url';
 ---
 <BaseLayout
@@ -25,14 +25,15 @@ import { href } from '../lib/url';
           <ul>
             <li>Souscription annuelle de {site.offer.months} mois, au tarif de {formatPrice(site.offer.priceTTC)}.</li>
             <li>Abonnement nominatif, sans renouvellement automatique.</li>
-            <li>Expédition incluse, livraison {deliveryDelay}.</li>
+            <li>Expédition incluse en France métropolitaine, livraison {deliveryDelay}.</li>
+            <li>Livraison uniquement {deliveryZone}. {deliveryExtra}</li>
           </ul>
         </section>
         <section>
           <h2>Formules</h2>
           <p>Les deux formules sont comprises dans le tarif annuel. Le choix est effectué lors de la souscription.</p>
           <ul>
-            {formules.map((f) => <li><strong>{f.title}</strong> : {f.summary}, livraison incluse.</li>)}
+            {formules.map((f) => <li><strong>{f.title}</strong> : {f.summary}, livraison incluse en France métropolitaine.</li>)}
           </ul>
         </section>
         <section>

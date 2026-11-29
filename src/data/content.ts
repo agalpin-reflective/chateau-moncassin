@@ -12,6 +12,52 @@ export const hero = {
 /** Délai de livraison annoncé par le château. */
 export const deliveryDelay = 'sous 7 jours ouvrés';
 
+export type DeliveryCountryCode = 'FR' | 'BE' | 'LU';
+
+export interface DeliveryCountry {
+  /** Code ISO 3166 1 alpha 2, envoyé à l'API. */
+  code: DeliveryCountryCode;
+  name: string;
+  /** Nombre de chiffres du code postal. */
+  zipLength: number;
+  /** Expression régulière du code postal, lue par le formulaire. */
+  zipPattern: string;
+  zipError: string;
+  /** Vrai quand la livraison dans ce pays entraîne des frais supplémentaires. */
+  extraCost: boolean;
+  /** Codes postaux du pays soumis aux frais supplémentaires, quand le reste du pays ne l'est pas. */
+  extraCostZip?: string;
+}
+
+/** Zone de livraison, telle qu'elle s'écrit dans une phrase. */
+export const deliveryZone = 'en France, en Belgique et au Luxembourg';
+/** La livraison n'est comprise dans le prix qu'en France métropolitaine. */
+export const deliveryIncluded = 'Livraison incluse en France métropolitaine';
+export const shippingIncluded = 'expédition incluse en France métropolitaine';
+/** Mention décidée par le château : le prix reste le même partout, les frais supplémentaires ne sont pas chiffrés sur le site. */
+export const deliveryExtra = "Des frais de livraison supplémentaires s'appliquent pour la Belgique, le Luxembourg et l'outre mer.";
+/** Ligne du récapitulatif quand l'adresse saisie est concernée. */
+export const deliveryExtraShort = 'Frais de livraison supplémentaires pour cette destination';
+
+/**
+ * Pays livrés, le premier étant proposé par défaut. Le château n'expédie pas ailleurs : le coût d'envoi du vin y est trop élevé.
+ * Le prix est le même partout ; la Belgique, le Luxembourg et l'outre mer (codes postaux 97, et 984 à 988) entraînent des frais supplémentaires.
+ * À garder aligné avec `DELIVERY_COUNTRIES` dans src/v1/catalogue.ts de l'API, qui impose la même liste.
+ */
+export const deliveryCountries: DeliveryCountry[] = [
+  {
+    code: 'FR',
+    name: 'France',
+    zipLength: 5,
+    zipPattern: '^\\d{5}$',
+    zipError: 'En France, le code postal compte cinq chiffres.',
+    extraCost: false,
+    extraCostZip: '^(97|98[4-8])',
+  },
+  { code: 'BE', name: 'Belgique', zipLength: 4, zipPattern: '^[1-9]\\d{3}$', zipError: 'En Belgique, le code postal compte quatre chiffres.', extraCost: true },
+  { code: 'LU', name: 'Luxembourg', zipLength: 4, zipPattern: '^[1-9]\\d{3}$', zipError: 'Au Luxembourg, le code postal compte quatre chiffres.', extraCost: true },
+];
+
 export type FormuleId = 'decouverte' | 'domaine';
 
 export interface Formule {
@@ -42,7 +88,7 @@ export const formules: Formule[] = [
     items: [
       { icon: 'scissors-linear', text: '1 journée de vendanges' },
       { icon: 'chef-hat-minimalistic-linear', text: '1 repas pour une personne' },
-      { icon: 'delivery-linear', text: `Livraison incluse, ${deliveryDelay}` },
+      { icon: 'delivery-linear', text: `${deliveryIncluded}, ${deliveryDelay}` },
     ],
     summary: '6 bouteilles de découverte, 1 journée de vendanges, 1 repas pour une personne',
     short: '6 bouteilles de découverte',
@@ -59,7 +105,7 @@ export const formules: Formule[] = [
       { icon: 't-shirt-linear', text: '1 tee shirt Château Moncassin' },
       { icon: 'scissors-linear', text: '1 journée de vendanges' },
       { icon: 'chef-hat-minimalistic-linear', text: '1 repas pour une personne' },
-      { icon: 'delivery-linear', text: `Livraison incluse, ${deliveryDelay}` },
+      { icon: 'delivery-linear', text: `${deliveryIncluded}, ${deliveryDelay}` },
     ],
     summary: '3 bouteilles du domaine, 1 tee shirt Château Moncassin, 1 journée de vendanges, 1 repas pour une personne',
     short: '3 bouteilles et le tee shirt',
@@ -160,7 +206,7 @@ export const experiences = [
     title: 'Les vins du château, chez vous',
     text: 'Recevez une sélection de nos vins et prenez le temps de découvrir les cuvées du domaine, leurs caractères et leur histoire.',
     tagIcon: 'delivery-linear',
-    tag: `Livraison incluse, ${deliveryDelay}`,
+    tag: `Livraison ${deliveryDelay}`,
   },
   {
     icon: 'key-linear',
@@ -210,7 +256,7 @@ export const nearby = [
 
 export const steps = [
   { title: 'Choisissez votre formule', text: "Sélectionnez votre coffret de découverte au moment de l'achat." },
-  { title: 'Recevez vos cadeaux', text: `Vos bouteilles et, selon la formule, votre tee shirt sont livrés ${deliveryDelay}, frais d'envoi inclus.` },
+  { title: 'Recevez vos cadeaux', text: `Vos bouteilles et, selon la formule, votre tee shirt sont livrés ${deliveryDelay}, frais d'envoi inclus en France métropolitaine.` },
   { title: 'Vivez votre journée au domaine', text: 'Réservez votre journée de vendanges auprès du Château Moncassin.' },
   { title: 'Profitez de vos privilèges', text: 'Utilisez vos réductions nominatives pendant les douze mois suivant votre achat.' },
 ];
@@ -226,7 +272,7 @@ export const faq = [
   },
   {
     q: 'Combien coûte le parrainage ?',
-    a: `150 € TTC pour douze mois de parrainage, quelle que soit la formule choisie. L'expédition est incluse, avec une livraison ${deliveryDelay}.`,
+    a: `150 € TTC pour douze mois de parrainage, quelle que soit la formule choisie. L'expédition est incluse en France métropolitaine, avec une livraison ${deliveryDelay}. ${deliveryExtra}`,
   },
   {
     q: 'Le parrainage se renouvelle automatiquement ?',
@@ -238,7 +284,11 @@ export const faq = [
   },
   {
     q: 'Quand vais je recevoir mes bouteilles ?',
-    a: `La livraison a lieu ${deliveryDelay} après votre commande. Vos bouteilles et, selon la formule, votre tee shirt sont expédiés frais d'envoi inclus.`,
+    a: `La livraison a lieu ${deliveryDelay} après votre commande. Vos bouteilles et, selon la formule, votre tee shirt sont expédiés frais d'envoi inclus en France métropolitaine.`,
+  },
+  {
+    q: 'Dans quels pays livrez vous ?',
+    a: `Nous livrons uniquement ${deliveryZone}. Le prix du parrainage est le même partout, et la livraison est incluse en France métropolitaine. ${deliveryExtra}`,
   },
   {
     q: "Quelles réductions pendant l'année ?",
@@ -309,7 +359,7 @@ export const thanks = {
   help: { title: 'Une erreur ou un souci ?', text: 'Si le nom est mal orthographié ou si votre commande pose problème, écrivez au château. Nous corrigeons le certificat pour vous.', cta: 'Écrire au château', subject: 'Certificat de parrainage' },
   nextTitle: 'Et maintenant',
   next: [
-    { title: 'Vos cadeaux sont préparés', text: `Les bouteilles et, selon la formule, le tee shirt sont livrés ${deliveryDelay} à l'adresse indiquée au paiement, frais d'envoi inclus.` },
+    { title: 'Vos cadeaux sont préparés', text: `Les bouteilles et, selon la formule, le tee shirt sont livrés ${deliveryDelay} à l'adresse indiquée au paiement. Les frais d'envoi sont inclus en France métropolitaine.` },
     { title: 'Réservez la journée de vendanges', text: 'Contactez le {house} pour choisir la journée au domaine, repas compris.' },
     { title: 'Profitez des privilèges', text: "Les réductions sont nominatives : elles sont au nom inscrit sur le certificat, pendant les douze mois qui suivent l'achat." },
   ],
