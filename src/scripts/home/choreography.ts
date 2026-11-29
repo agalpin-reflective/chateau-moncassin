@@ -23,6 +23,7 @@ export function initChoreography(): void {
   initYearDial();
 
   if (motion) {
+    gsap.fromTo('.famille-frame img', { scale: 1.12 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.famille-media', start: 'top bottom', end: 'bottom top', scrub: 0.8 } });
     const tagline = $('#tagline');
     const words = splitWords(tagline);
     gsap.fromTo(words, { opacity: 0.3 }, {

@@ -130,6 +130,23 @@ export const stages: Stage[] = [
   },
 ];
 
+/**
+ * La famille du château. Les prénoms et le lien de parenté viennent du château ;
+ * ne rien ajouter ici (dates, nombre de générations) qui n'ait été confirmé par lui.
+ */
+export const famille = {
+  eyebrow: 'Une histoire de famille',
+  title: 'De père en fils, la vigne se transmet',
+  lead: "Au Château Moncassin, Vincent et son fils Étienne travaillent côte à côte, de la vigne au chai. Les gestes, le goût du vin et l'attachement au domaine passent d'une génération à l'autre.",
+  text: "En parrainant un pied de vigne, vous soutenez un domaine familial et vous prenez place, le temps d'une année, dans cette histoire qui continue.",
+  people: [
+    { name: 'Vincent', role: 'Le père' },
+    { name: 'Étienne', role: 'Le fils' },
+  ],
+  alt: 'Un père et son fils posent la main sur des barriques de chêne marquées Château Moncassin, devant les cuves en inox du chai',
+  caption: 'Vincent et Étienne, père et fils, dans le chai du château.',
+};
+
 export const experiences = [
   {
     icon: 'scissors-linear',

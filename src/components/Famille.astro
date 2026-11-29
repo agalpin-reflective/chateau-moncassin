@@ -1,0 +1,36 @@
+---
+import { Picture } from 'astro:assets';
+import photo from '../assets/famille.jpg';
+import { famille } from '../data/content';
+---
+<section class="section famille" id="famille" aria-labelledby="famille-title">
+  <div class="wrap">
+    <div class="famille-grid">
+      <figure class="famille-media">
+        <div class="famille-frame">
+          <Picture
+            src={photo}
+            formats={['avif', 'webp']}
+            widths={[480, 760, 1080, 1440]}
+            sizes="(min-width: 1024px) 720px, 92vw"
+            alt={famille.alt}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <figcaption>{famille.caption}</figcaption>
+      </figure>
+      <div class="famille-copy">
+        <p class="eyebrow" data-reveal>{famille.eyebrow}</p>
+        <h2 class="h2" id="famille-title" data-split>{famille.title}</h2>
+        <p class="lead" data-reveal>{famille.lead}</p>
+        <p data-reveal>{famille.text}</p>
+        <ul class="famille-names" data-reveal>
+          {famille.people.map((p) => (
+            <li><span class="famille-name">{p.name}</span><span class="famille-role">{p.role}</span></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
