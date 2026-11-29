@@ -27,6 +27,8 @@
 .glass-rim { stroke: var(--gold-line) }
 .glass-wine { fill: var(--wine) }
 .glass-surface { fill: var(--wine-text) }
+/* Même épaississement que le petit logo : sans contour, le trait du château se perd sur le vin. */
+.glass-logo { fill: var(--gold); stroke: var(--gold); stroke-width: 3; stroke-linejoin: round }
 .glass-shine { fill: none; stroke: var(--paper); stroke-width: 1.4; stroke-linecap: round; opacity: 0.32 }
 .glass-hint { display: flex; align-items: center; gap: var(--s-75); justify-content: center; margin-top: var(--s-100); font-size: 12px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--paper-2) }
 .glass-hint .i { color: var(--gold) }

@@ -3,10 +3,14 @@ import Icon from './Icon.astro';
 import { site, formatPrice } from '../data/site';
 import { deliveryDelay, deliveryIncluded, hero } from '../data/content';
 import { href } from '../lib/url';
+import { logo } from '../data/logo';
 
 /* Le verre, vu de face dans un repère de 400 × 600 (le cadre affiché se resserre sur le dessin). Le vin est découpé par l'intérieur du ballon ;
    son niveau et sa surface sont redessinés par home/glass.ts, qui partage ces mesures. */
 const bowl = 'M122 48C104 120 84 190 92 240C100 300 160 344 192 352L208 352C240 344 300 300 308 240C316 190 296 120 278 48';
+/* Le logo du château, gravé sur le ballon : il reprend le symbole officiel (#logo-cm) et penche avec le verre.
+   Il est centré sur le niveau du vin au repos (172) : moitié sur le verre vide, moitié sur le vin. */
+const mark = { width: 120, height: (120 * (logo.height + 8)) / (logo.width + 8) };
 const stem = 'M192 352C196 382 197 420 197 500C197 522 160 532 124 540M208 352C204 382 203 420 203 500C203 522 240 532 276 540';
 ---
 <section class="hero" id="top" aria-labelledby="hero-title">
@@ -35,6 +39,7 @@ const stem = 'M192 352C196 382 197 420 197 500C197 522 160 532 124 540M208 352C2
                 <path class="glass-wine" d="M72 172Q200 172 328 172V380H72Z"></path>
                 <ellipse class="glass-surface" cx="200" cy="172" rx="132" ry="9"></ellipse>
               </g>
+              <use class="glass-logo" href="#logo-cm" x={200 - mark.width / 2} y={172 - mark.height / 2} width={mark.width} height={mark.height}></use>
               <ellipse class="glass-line glass-rim" cx="200" cy="48" rx="78" ry="7"></ellipse>
               <path class="glass-line" d={bowl}></path>
               <path class="glass-line" d={stem}></path>
