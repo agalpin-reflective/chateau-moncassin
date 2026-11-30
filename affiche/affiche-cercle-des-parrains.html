@@ -1,0 +1,155 @@
+<!doctype html>
+<!--
+  Affiche A4 du Cercle des parrains (portrait, 210 × 297 mm).
+  Les textes reprennent ceux du site (src/data/content.ts, Hero.astro) : les modifier là bas d'abord, puis ici.
+  Règles reprises du site : pas de trait d'union dans le texte affiché, pas d'italique, Vidaloka en graisse 400,
+  mention loi Évin toujours présente, QR code à l'encre du site sur fond blanc (tools/make-qr.mjs).
+  PDF : sh affiche/rendre.sh (A4 exact, et une version à fonds perdus de 3 mm pour l'imprimeur).
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Le Cercle des parrains · Château Moncassin · Affiche A4</title>
+<style>
+  @font-face { font-family: 'Vidaloka'; font-weight: 400; src: url('../node_modules/@fontsource/vidaloka/files/vidaloka-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Manrope'; font-weight: 400; src: url('../node_modules/@fontsource/manrope/files/manrope-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Manrope'; font-weight: 500; src: url('../node_modules/@fontsource/manrope/files/manrope-latin-500-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Manrope'; font-weight: 600; src: url('../node_modules/@fontsource/manrope/files/manrope-latin-600-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Manrope'; font-weight: 700; src: url('../node_modules/@fontsource/manrope/files/manrope-latin-700-normal.woff2') format('woff2'); }
+
+  @page { size: 210mm 297mm; margin: 0; }
+
+  /* Couleurs du site (src/styles/tokens.css). */
+  :root {
+    --ink: #131209;
+    --ink-2: #181818;
+    --paper: #eee7db;
+    --paper-2: #a9a397;
+    --paper-hint: #8c877b;
+    --gold: #cba56b;
+    --gold-line: rgba(203, 165, 107, 0.42);
+    --line: rgba(238, 231, 219, 0.14);
+    --display: 'Vidaloka', 'Iowan Old Style', 'Times New Roman', serif;
+    --sans: 'Manrope', system-ui, sans-serif;
+    --bleed: 0mm;
+    --photo: calc(92mm + var(--bleed));
+    --side: calc(16mm + var(--bleed));
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  p, h1, h2, ul, figure { margin: 0; padding: 0; }
+  ul { list-style: none; }
+
+  .sheet { position: relative; display: flex; flex-direction: column; width: calc(210mm + 2 * var(--bleed)); height: calc(297mm + 2 * var(--bleed)); overflow: hidden; background: var(--ink); color: var(--paper); font-family: var(--sans); font-size: 10pt; line-height: 1.5; }
+
+  .photo { flex: none; height: var(--photo); }
+  .photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%; }
+
+  /* Le cachet du club, à cheval sur la photo : le cercle est le motif du site. */
+  .stamp { position: absolute; top: calc(var(--photo) - 30mm); right: var(--side); width: 46mm; height: 46mm; color: var(--gold); }
+  .stamp svg { display: block; width: 100%; height: 100%; }
+  .stamp text { font-family: var(--sans); font-weight: 600; font-size: 7.6px; letter-spacing: 0.6px; fill: var(--gold); }
+
+  .body { flex: 1; display: flex; flex-direction: column; padding: 10mm var(--side) 0; }
+
+  .eyebrow { font-size: 8.5pt; font-weight: 600; line-height: 1.3; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+  h1 { margin-top: 4mm; font-family: var(--display); font-weight: 400; font-size: 46pt; line-height: 1.04; letter-spacing: -0.005em; color: var(--paper); }
+  .lead { margin-top: 4.5mm; max-width: 158mm; font-size: 12pt; line-height: 1.5; color: var(--paper-2); }
+
+  .pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 7mm; border-top: 0.3mm solid var(--gold-line); }
+  .pillars li { padding: 5mm 6mm 5mm 6mm; border-left: 0.25mm solid var(--line); }
+  .pillars li:first-child { padding-left: 0; border-left: 0; }
+  .pillars li:last-child { padding-right: 0; }
+  .icon { display: block; width: 8mm; height: 8mm; color: var(--gold); }
+  .pillars h2 { margin-top: 3.5mm; font-family: var(--display); font-weight: 400; font-size: 15pt; line-height: 1.2; color: var(--paper); }
+  .pillars p { margin-top: 2mm; font-size: 9.5pt; line-height: 1.5; color: var(--paper-2); }
+
+  /* Trois garanties, alignées sous les trois colonnes. */
+  .proof { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3mm 0; border-top: 0.25mm solid var(--line); border-bottom: 0.25mm solid var(--line); font-size: 8.6pt; font-weight: 500; line-height: 1.4; color: var(--paper); }
+  .proof li { display: flex; align-items: center; gap: 2mm; padding-left: 6mm; white-space: nowrap; }
+  .proof li:first-child { padding-left: 0; }
+  .proof .icon { width: 3.8mm; height: 3.8mm; flex: none; }
+
+  .join { display: flex; align-items: center; justify-content: space-between; gap: 6mm; margin-top: auto; padding: 5mm 0; }
+  .scan { display: flex; align-items: center; gap: 5.5mm; }
+  .scan-title { font-family: var(--display); font-size: 19pt; line-height: 1.15; color: var(--paper); }
+  .scan-url { margin-top: 2mm; font-size: 10.5pt; font-weight: 600; letter-spacing: 0.01em; color: var(--gold); }
+  /* Le QR code garde son fond blanc et sa marge de quatre modules : ne pas le recolorer ni l'inverser. */
+  .qr { display: block; flex: none; width: 28mm; height: 28mm; border-radius: 1.5mm; background: #ffffff; }
+  .price { display: flex; align-items: center; gap: 4mm; flex: none; padding-left: 7mm; border-left: 0.3mm solid var(--gold-line); }
+  .amount { font-family: var(--display); font-size: 46pt; line-height: 1; white-space: nowrap; color: var(--paper); }
+  .terms { font-size: 10.5pt; font-weight: 600; line-height: 1.35; color: var(--paper-2); }
+
+  .legal { flex: none; padding: 4mm var(--side) calc(6mm + var(--bleed)); border-top: 0.25mm solid var(--line); background: var(--ink-2); }
+  .evin { font-size: 10.5pt; font-weight: 700; line-height: 1.35; color: var(--paper); }
+  .fine { margin-top: 1.5mm; font-size: 7.5pt; line-height: 1.45; color: var(--paper-hint); }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <figure class="photo">
+    <img src="../src/assets/chateau.jpg" alt="Le Château Moncassin, avec ses deux tours aux toits de tuiles colorées, domine ses rangs de vigne">
+  </figure>
+
+  <div class="stamp" aria-hidden="true">
+    <svg viewBox="0 0 120 120">
+      <defs><path id="stamp-c" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0"/></defs>
+      <circle cx="60" cy="60" r="58.5" fill="#131209" stroke="rgba(203,165,107,0.6)" stroke-width="0.8"/>
+      <circle cx="60" cy="60" r="36" fill="none" stroke="rgba(203,165,107,0.42)" stroke-width="0.5"/>
+      <text><textPath href="#stamp-c" textLength="279" lengthAdjust="spacing">LE CERCLE DES PARRAINS · CHÂTEAU MONCASSIN · </textPath></text>
+      <g transform="translate(36.6 44.6) scale(0.11)" fill="#cba56b" stroke="#cba56b" stroke-width="3" stroke-linejoin="round"><path fill-rule="evenodd" d="M5 176.1L5 72.4L2.5 68.9L0.1 65.4L3.6 58.5C25.2 16.5 33.6 0 33.8 0C33.8 0 40.8 14.3 49.2 31.8C57.7 49.3 64.7 63.8 64.8 64C64.9 64.3 64.1 65.6 61.7 68.8L58.5 73.1L58.5 101.6C58.5 117.2 58.6 130 58.7 130C58.8 130 64.8 124.6 72 118.1L85.1 106.3L133.4 106.3L181.7 106.2L197.7 83.1C206.4 70.4 213.7 60 213.8 60C213.8 60 220.7 70.4 229 83.1L244.1 106.2L292.4 106.2L340.7 106.2L353.9 118.2L367.1 130.1L367.2 101.5L367.3 73L364 68.7L360.8 64.4L364 57.8C365.8 54.1 372.8 39.7 379.6 25.6C386.3 11.6 392 0.2 392.1 0.2C392.2 0.2 399.8 14.9 409 32.8L425.8 65.3L425.2 66.2C424.8 66.7 423.7 68.4 422.7 69.9L420.8 72.6L420.8 175.7L420.8 278.8L419.6 278.7L418.4 278.6L418.3 175.3L418.2 71.9L420.6 68.5L423 65.2L421.3 61.9C420.4 60.1 413.4 46.6 405.9 31.9C398.3 17.3 392.1 5.3 392.1 5.3C392 5.4 365.5 60.2 364.6 62.3L363.7 64.2L366.7 68.2L369.7 72.3L369.7 103.9C369.7 135.1 369.7 135.6 369.3 135.2C369 135 362.3 129 354.3 121.8L339.7 108.6L291.2 108.5L242.7 108.4L228.3 86.5C220.4 74.5 213.9 64.6 213.8 64.6C213.7 64.5 206.7 74.4 198.3 86.5L183.1 108.5L134.7 108.5L86.2 108.5L72.2 121.2C64.4 128.1 57.7 134.2 57.2 134.7L56.3 135.6L56.2 103.8L56.2 72.1L59.2 68.1L62.2 64.2L60.4 60.4C54.4 47.9 33.9 5.6 33.8 5.5C33.6 5.3 3 64.7 3 65.2C3 65.3 4 66.8 5.2 68.6L7.5 71.8L7.5 174.5L7.5 277.2L77.4 277.2L147.2 277.2L147.2 278.5L147.2 279.8L76.1 279.8L5 279.8L5 176.1ZM180.5 222.5C166.8 221.1 160.2 212.4 160.2 196.1C160.2 186.2 162.9 178.9 168.8 172.9C175 166.7 186.5 164.9 193.7 169.2C199.5 172.6 201.3 178.9 197.3 181.9C195.5 183.3 192 183 190.3 181.2C187.5 178.2 189.6 172.8 193.7 172.7L194.6 172.7L193.6 171.8C191 169.5 186.5 168.4 182.8 169.3C178.7 170.2 175 173.9 172.6 179.4C168.3 189.4 169.4 206.3 174.8 214.4C180.8 223.3 193 221.3 199 210.4C199.5 209.6 199.9 208.8 199.9 208.8C199.9 208.7 200.3 208.9 200.7 209.1C201.8 209.7 201.5 210.7 198.8 214.7C194.9 220.7 188.6 223.4 180.5 222.5ZM232.2 221.6C232 221.2 227.5 209.9 222.2 196.4C217 183 212.6 172 212.6 172.1C212.5 172.1 213.1 219.1 213.1 219.2C213.2 219.2 214.4 219.3 216 219.4L218.8 219.6L218.7 220.5L218.6 221.4L211.9 221.4L205.2 221.5L205.2 220.5L205.2 219.5L206.6 219.5C207.3 219.5 208.6 219.4 209.5 219.3L211 219.2L211 194.7L211 170.3L210.2 170.2C209.8 170.1 208.8 170 208.1 170C205.7 170 205.2 169.8 205.2 168.8L205.2 168L213.1 168C219.1 168 221 168.1 221.2 168.3C221.3 168.5 224.8 177.3 229 188C233.2 198.7 236.6 207.5 236.7 207.5C236.8 207.6 240.2 198.8 244.2 187.9L251.5 168.1L259.1 168.1L266.8 168L266.8 168.8C266.8 169.8 266.3 170 263.9 170C263.2 170 262.2 170.1 261.8 170.2L261 170.3L261 194.7L261 219.2L262.5 219.3C263.4 219.4 264.7 219.5 265.4 219.5L266.8 219.5L266.8 220.5L266.8 221.5L256.2 221.5L245.8 221.5L245.8 220.5L245.8 219.6L248.5 219.4C250.1 219.3 251.4 219.2 251.4 219.2C251.5 219.1 251.5 208.9 251.4 196.5L251.4 173.9L242.7 197.8C237.9 210.9 233.8 221.8 233.7 221.9C233.3 222.5 232.5 222.3 232.2 221.6Z"/></g>
+    </svg>
+  </div>
+
+  <div class="body">
+    <p class="eyebrow">Château Moncassin · Le Cercle des parrains</p>
+    <h1>Devenez parrain<br>d’un pied de vigne</h1>
+    <p class="lead">Pendant douze mois, vivez au rythme du Château Moncassin : vos bouteilles livrées chez vous, une journée de vendanges avec repas au domaine et des réductions réservées aux parrains.</p>
+
+    <ul class="pillars">
+      <li>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M12 15.2856V20.9999M12 20.9999H15.75M12 20.9999H8.25M5 4.89474C5 3.8483 5.8483 3 6.89474 3H17.1053C18.1517 3 19 3.8483 19 4.89474V8C19 11.866 15.866 15 12 15C8.13401 15 5 11.866 5 8V4.89474Z"/><path d="M5.5 9.0001C5.5 9.0001 7.58115 8.08736 9 8.0001C11.4652 7.84847 12.5348 10.1517 15 10.0001C16.4188 9.91283 18.5 9.0001 18.5 9.0001"/></g></svg>
+        <h2>Les vins du château, chez vous</h2>
+        <p>6 bouteilles de découverte, ou 3 bouteilles du domaine et le tee shirt du parrain.</p>
+      </li>
+      <li>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M16.4013 20.5L6 2M22 19C22 20.6569 20.6569 22 19 22C17.3431 22 16 20.6569 16 19C16 17.3431 17.3431 16 19 16C20.6569 16 22 17.3431 22 19Z"/><path d="M7.59865 20.5L18 2M2 19C2 20.6569 3.34315 22 5 22C6.65685 22 8 20.6569 8 19C8 17.3431 6.65685 16 5 16C3.34315 16 2 17.3431 2 19Z"/></g></svg>
+        <h2>Une journée au cœur des vendanges</h2>
+        <p>L’ambiance de la récolte au domaine, avec un repas pour une personne.</p>
+      </li>
+      <li>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="M15.6807 14.5869C19.1708 14.5869 22 11.7692 22 8.29344C22 4.81767 19.1708 2 15.6807 2C12.1907 2 9.3615 4.81767 9.3615 8.29344C9.3615 9.90338 10.0963 11.0743 10.0963 11.0743L2.45441 18.6849C2.1115 19.0264 1.63143 19.9143 2.45441 20.7339L3.33616 21.6121C3.67905 21.9048 4.54119 22.3146 5.2466 21.6121L6.27531 20.5876C7.30403 21.6121 8.4797 21.0267 8.92058 20.4412C9.65538 19.4167 8.77362 18.3922 8.77362 18.3922L9.06754 18.0995C10.4783 19.5045 11.7128 18.6849 12.1537 18.0995C12.8885 17.075 12.1537 16.0505 12.1537 16.0505C11.8598 15.465 11.272 15.465 12.0067 14.7333L12.8885 13.8551C13.5939 14.4405 15.0439 14.5869 15.6807 14.5869Z"/><path d="M17.8853 8.29353C17.8853 9.50601 16.8984 10.4889 15.681 10.4889C14.4635 10.4889 13.4766 9.50601 13.4766 8.29353C13.4766 7.08105 14.4635 6.09814 15.681 6.09814C16.8984 6.09814 17.8853 7.08105 17.8853 8.29353Z"/></g></svg>
+        <h2>Douze mois de privilèges</h2>
+        <p>10&nbsp;% sur les chambres d’hôtes, les gîtes et les vins, 5&nbsp;% sur la privatisation du domaine.</p>
+      </li>
+    </ul>
+
+    <ul class="proof">
+      <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path stroke-linejoin="round" d="M8.5 12.5L10.5 14.5L15.5 9.5"/></g></svg> Deux formules au même tarif</li>
+      <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path stroke-linejoin="round" d="M8.5 12.5L10.5 14.5L15.5 9.5"/></g></svg> Sans renouvellement automatique</li>
+      <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path stroke-linejoin="round" d="M8.5 12.5L10.5 14.5L15.5 9.5"/></g></svg> Pour vous, ou à offrir</li>
+    </ul>
+
+    <div class="join">
+      <div class="scan">
+        <img class="qr" src="qr-parrains-chateaumoncassin-com.svg" alt="QR code vers parrains.chateaumoncassin.com">
+        <div>
+          <p class="scan-title">Scannez pour<br>devenir parrain</p>
+          <p class="scan-url">parrains.chateaumoncassin.com</p>
+        </div>
+      </div>
+      <div class="price">
+        <p class="amount">150&nbsp;€</p>
+        <p class="terms">TTC pour<br>douze mois</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="legal">
+    <p class="evin">L’abus d’alcool est dangereux pour la santé. À consommer avec modération.</p>
+    <p class="fine">Parrainage symbolique : il ne confère aucun droit de propriété sur un pied de vigne. Photo : tripadvisor.pt</p>
+  </footer>
+</main>
+</body>
+</html>
