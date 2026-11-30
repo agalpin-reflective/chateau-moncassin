@@ -62,13 +62,27 @@ export interface TextEnv {
   supports(text: string, font: FontKey): boolean;
 }
 
-const formatter = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-/** « 1er novembre 2026 », « 12 novembre 2026 ». */
-export const formatDate = (date: Date) => formatter.format(date).replace(/^1 /, '1er ');
+/**
+ * Le certificat est daté à l'heure du château, comme les emails et le backoffice : un paiement confirmé à minuit et demi
+ * à Paris ne doit pas s'écrire « la veille » sur un appareil réglé sur un autre fuseau.
+ */
+const TIME_ZONE = 'Europe/Paris';
+const calendar = new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, year: 'numeric', month: 'numeric', day: 'numeric' });
+const formatter = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
+/** Le jour du calendrier à Paris, porté par une date à midi UTC : ni le calcul ni l'écriture ne dépendent plus d'un fuseau. */
+function parisDay(date: Date): Date {
+  const part = (type: Intl.DateTimeFormatPartTypes) => Number(calendar.formatToParts(date).find((p) => p.type === type)?.value);
+  return new Date(Date.UTC(part('year'), part('month') - 1, part('day'), 12));
+}
+
+/** « 1er novembre 2026 », « 12 novembre 2026 ». */
+export const formatDate = (date: Date) => formatter.format(parisDay(date)).replace(/^1 /, '1er ');
+
+/** Même jour du calendrier, `months` mois plus tard (un 29 février mène au 1er mars, comme dans l'API). */
 export function endDate(start: Date, months: number): Date {
-  const end = new Date(start);
-  end.setMonth(end.getMonth() + months);
+  const end = parisDay(start);
+  end.setUTCMonth(end.getUTCMonth() + months);
   return end;
 }
 
