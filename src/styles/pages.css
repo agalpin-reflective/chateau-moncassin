@@ -19,6 +19,24 @@
 .facts-list dt { font-size: 12px; line-height: 20px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--paper-2) }
 .facts-list dd { color: var(--paper) }
 .todo { display: inline-flex; align-items: center; gap: var(--s-50); padding: 0 var(--s-75); border-radius: var(--r-sm); background: var(--wine-soft); color: var(--error); font-size: 14px; line-height: 24px; font-weight: 600 }
+/* Conditions générales : sommaire, articles numérotés, tableau des réductions. */
+.terms-version { color: var(--paper-2) }
+.terms section { scroll-margin-top: calc(var(--s-900) + var(--s-200)) }
+.terms-n { display: block; margin-bottom: var(--s-50); font-family: var(--font); font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold) }
+.terms h3 { margin-top: var(--s-200); font-size: 20px; line-height: 28px; font-weight: 400 }
+.terms-toc { display: grid; gap: var(--s-200); padding: var(--s-300); border: 1px solid var(--line); border-radius: var(--r-md) }
+.terms-toc ol { display: grid; gap: var(--s-25); padding-left: var(--s-400); list-style: decimal }
+.terms-toc li { padding-left: var(--s-50) }
+.terms-toc a { display: block; padding-block: var(--s-50); text-decoration: none; transition: color var(--dur-state) var(--ease) }
+.terms-toc a:active { color: var(--gold) }
+@media (hover: hover) and (pointer: fine) { .terms-toc a:hover { color: var(--gold) } }
+@media (min-width: 768px) { .terms-toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(9, auto); grid-auto-flow: column; column-gap: var(--s-700) } }
+.terms-lines { display: grid }
+.terms-table { width: 100%; border-collapse: collapse }
+.terms-table th { padding-bottom: var(--s-100); font-size: 12px; line-height: 20px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; text-align: left; color: var(--paper-2) }
+.terms-table td { padding-block: var(--s-200); border-top: 1px solid var(--line); color: var(--paper) }
+.terms-table th + th, .terms-table td + td { padding-left: var(--s-300); text-align: right; white-space: nowrap }
+.terms-signed { color: var(--paper) }
 .page-actions { margin-top: var(--s-400); display: flex; flex-wrap: wrap; gap: var(--s-200) }
 .page-center { min-height: min(100svh, 880px); display: grid; align-content: center; justify-items: start; gap: var(--s-300) }
 .page-center .logo { margin-bottom: var(--s-100) }

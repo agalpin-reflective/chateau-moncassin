@@ -69,7 +69,7 @@ Le prix, les formules et les pays livrés de l'API (`src/v1/catalogue.ts`) doive
 
 ### Certificat de parrainage
 
-Après le paiement, la page `/merci` affiche le certificat, au nom du parrain et daté du jour du paiement, et le propose en PDF (A4 paysage) ou à l'impression. Deux cas sont prévus dès le formulaire : « pour moi » (certificat au nom de l'acheteur) et « pour offrir » (certificat au nom de la personne, avec « Un cadeau de … » et un message facultatif).
+Après le paiement, la page `/merci` affiche le certificat, au nom du parrain et daté du jour du paiement à l'heure de Paris (quel que soit le fuseau de l'appareil), et le propose en PDF (A4 paysage) ou à l'impression. Deux cas sont prévus dès le formulaire : « pour moi » (certificat au nom de l'acheteur) et « pour offrir » (certificat au nom de la personne, avec « Un cadeau de … » et un message facultatif).
 
 - Paiement activé, le certificat n'est délivré que pour une commande payée ou ouverte par une invitation ; une commande remboursée par le château n'en a plus, et la page le dit. La page relit la commande auprès de l'API avec le lien personnel (`ref` et `t`), aussi envoyé par email. Le nom, la formule et la date viennent du serveur et ne sont pas modifiables ; seule la dédicace se règle.
 - En mode démonstration, la souscription est gardée dans le navigateur (`src/scripts/lib/order.ts`) et tout reste modifiable.
@@ -114,6 +114,7 @@ src/
   data/
     site.ts          informations du château, tarif, liens de paiement
     content.ts       formules, année de la vigne, tee shirt, alentours, FAQ, avantages, invitation, page « complet »
+    conditions.ts    conditions générales de parrainage, texte du château (page `conditions`)
     logo.ts          tracé du logo officiel du château
     vine.ts          géométrie du pied de vigne (cadran, tee shirt, certificat)
   layouts/           gabarit commun (SEO, navigation, porte d'âge, pied de page)
@@ -133,9 +134,9 @@ tools/render-certificate.mjs   génère un certificat d'exemple en PDF avec le c
 
 Les champs manquants s'affichent « À compléter » en rouge sur les pages concernées.
 
-- `src/data/site.ts` : capital, siège, RCS, SIRET, TVA, directeur de la publication, email (il fait aussi apparaître le bouton « Me prévenir à la réouverture »), téléphone, hébergeur
+- `src/data/site.ts` : capital, siège (les conditions générales le donnent sans commune), SIRET, TVA, directeur de la publication, hébergeur. Le RCS, l'email et le téléphone viennent des conditions générales ; l'email fait aussi apparaître le bouton « Me prévenir à la réouverture » et le lien d'aide du certificat
 - Texte de la page « Le Cercle est complet » (`closed` dans `content.ts`), à valider par le château
-- Conditions générales de vente (page `conditions`)
+- Conditions générales de parrainage (page `conditions`, texte dans `src/data/conditions.ts`) : date de mise en application et médiateur de la consommation. Trois points du texte ne correspondent pas encore au site : les frais d'envoi (article 4, aucun supplément ; le site en annonce hors métropole), le nom des formules (A et B ; « Découverte » et « Domaine » sur le site) et les modalités de rétractation avec leur formulaire (article 12), que le site ne fournit pas
 - Durée de conservation des données de commande (page `confidentialite`)
 - Identifiants du contrat Up2pay e-Transactions pour ce site et clé publique de la banque (voir Paiement)
 - Durée de conservation des commandes enregistrées par l'API (aucune purge automatique pour l'instant)
@@ -144,7 +145,7 @@ Les champs manquants s'affichent « À compléter » en rouge sur les pages conc
 - Deux photos demandées par le château : une vue plus large du château (section Privilèges, `src/assets/chateau.jpg`) et une photo de vendanges avec le propriétaire (section Le parrainage, `src/assets/vigne.jpg`, aujourd'hui une photo du château prise l'été sur une grappe encore verte)
 - Adresse définitive du site, pour générer le QR code à imprimer (`node tools/make-qr.mjs https://… dossier`) : un code imprimé ne se corrige plus
 - Visuel définitif du tee shirt (la section de l'accueil montre un aperçu dessiné, non contractuel)
-- Section Casteljaloux : distances, si le château souhaite les afficher (les liens des établissements sont dans `nearby`, `content.ts`)
+- Section Casteljaloux : distances, si le château souhaite les afficher (les liens des établissements sont dans `nearby`, `content.ts`). Les restaurants y sont cités par leur nom, avec un lien Google Maps ; la carte Google My Maps de Casteljaloux n'épingle pas encore Le Grand Café
 - Calendrier des travaux du vignoble (`stages` dans `content.ts`), repris d'une frise générique : à valider par le vigneron
 
 ## Règles éditoriales et visuelles

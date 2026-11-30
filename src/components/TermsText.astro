@@ -1,0 +1,25 @@
+---
+/**
+ * Une phrase des conditions générales (`src/data/conditions.ts`). Les repères du texte deviennent des éléments :
+ * `{todo}` la marque « À compléter », `{privacy}` le lien vers la page de confidentialité, et les adresses web
+ * ou email du document des liens.
+ */
+import Fill from './Fill.astro';
+import { href } from '../lib/url';
+
+interface Props {
+  text: string;
+}
+
+const PARTS = /(\{todo\}|\{privacy\}|https?:\/\/[^\s,;]*[^\s,;.]|[\w.]+@[\w.]+\.[a-z]+)/g;
+/* Espaces insécables de la typographie française : un guillemet, un deux points ou un signe % ne commence jamais une ligne. */
+const nbsp = (text: string) => text.replace(/« /g, '« ').replace(/ ([»:;%€])/g, ' $1');
+const parts = Astro.props.text.split(PARTS).filter(Boolean);
+---
+{parts.map((part) => {
+  if (part === '{todo}') return <Fill value={null} />;
+  if (part === '{privacy}') return <a href={href('confidentialite')}>page Confidentialité de ce site</a>;
+  if (part.startsWith('http')) return <a href={part} target="_blank" rel="noopener noreferrer">{part.replace(/^https?:\/\//, '')}<span class="sr-only"> (nouvel onglet)</span></a>;
+  if (part.includes('@')) return <a href={`mailto:${part}`}>{part}</a>;
+  return nbsp(part);
+})}

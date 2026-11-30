@@ -19,12 +19,13 @@ export const site = {
     legalForm: 'Société par actions simplifiée',
     capital: null as string | null,
     address: null as string | null,
-    rcs: null as string | null,
+    /* Repris des conditions générales de parrainage du château (article 1). Le siège y figure sans commune : il reste à compléter. */
+    rcs: 'Agen 941 473 894' as string | null,
     siret: null as string | null,
     vat: null as string | null,
     publicationDirector: null as string | null,
-    email: null as string | null,
-    phone: null as string | null,
+    email: 'contact@chateaumoncassin.com' as string | null,
+    phone: '06 37 23 79 69' as string | null,
     host: {
       name: null as string | null,
       address: null as string | null,
