@@ -1,0 +1,49 @@
+/* Page « Le Cercle est complet » : remplace le formulaire de /souscrire quand les souscriptions sont fermées. Même départ sous la barre de navigation. */
+.complet { padding-top: calc(env(safe-area-inset-top, 0px) + var(--s-900) + var(--s-400)); padding-bottom: var(--s-700) }
+@media (min-width: 1024px) { .complet { padding-bottom: var(--s-900) } }
+.complet-grid { display: grid; gap: var(--s-600); align-items: center }
+.complet-copy { display: grid; gap: var(--s-300); max-width: 600px; justify-items: start }
+.complet-title { font-size: 48px; line-height: 1; letter-spacing: -0.01em }
+.complet-title:focus { outline: none }
+@media (min-width: 768px) { .complet-title { font-size: 60px } }
+@media (min-width: 1280px) { .complet-title { font-size: 96px } }
+.complet-copy .lead { color: var(--paper-2); max-width: 52ch }
+/* La phrase écrite par le château dans le backoffice : un filet doré, comme une dédicace. */
+.complet-message { display: grid; gap: var(--s-75); padding-left: var(--s-200); border-left: 2px solid var(--gold) }
+.complet-message-text { font-family: var(--font-display); font-size: 24px; line-height: 32px; overflow-wrap: anywhere }
+.complet-cta { display: flex; flex-wrap: wrap; gap: var(--s-200); margin-top: var(--s-100) }
+.complet-notes { display: grid; gap: var(--s-100); padding-top: var(--s-300); margin-top: var(--s-100); position: relative; width: 100% }
+.complet-notes::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line) }
+.complet-notes li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: var(--s-100); font-size: 14px; line-height: 20px; color: var(--paper-2) }
+.complet-notes .i { color: var(--gold); margin-top: var(--s-25) }
+.complet-media { width: 100%; max-width: 520px; justify-self: center }
+.complet-frame { overflow: hidden; border-radius: var(--r-xs); aspect-ratio: 4 / 5 }
+.complet-frame img { width: 100%; height: 100%; object-fit: cover }
+.complet-media figcaption { margin-top: var(--s-100); font-size: 14px; line-height: 20px; color: var(--paper-2); max-width: 44ch }
+@media (min-width: 1024px) {
+  .complet-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: var(--s-900) }
+  .complet-media { justify-self: end }
+}
+
+/* Ce qui se passe à la vigne ce mois ci : la raison de revenir. */
+.complet-now { position: relative; display: grid; gap: var(--s-300); margin-top: var(--s-800); padding-block: var(--s-600) }
+.complet-now::before, .complet-now::after { content: ''; position: absolute; left: 0; right: 0; height: 1px; background: var(--line) }
+.complet-now::before { top: 0 }
+.complet-now::after { bottom: 0 }
+.complet-now-head { display: grid; gap: var(--s-100); align-content: start }
+.complet-when { font-family: var(--font-display); font-size: 30px; line-height: 36px; color: var(--gold) }
+.complet-now-body { display: grid; gap: var(--s-200); max-width: 680px; justify-items: start }
+.complet-now-title { font-size: 36px; line-height: 40px; letter-spacing: -0.01em }
+@media (min-width: 768px) { .complet-now-title { font-size: 48px; line-height: 1 } }
+.complet-now-body > p { color: var(--paper-2); font-size: 18px; line-height: 28px }
+.complet-works { display: grid; gap: var(--s-100); margin-top: var(--s-100) }
+.complet-works-label { font-size: 12px; line-height: 16px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--paper-2) }
+.complet-works ul { display: flex; flex-wrap: wrap; gap: var(--s-75) }
+.complet-works li { padding: var(--s-50) var(--s-100); border: 1px solid var(--line-strong); border-radius: var(--r-sm); font-size: 14px; line-height: 20px }
+.complet-link { display: inline-flex; align-items: center; gap: var(--s-75); margin-top: var(--s-100); font-weight: 600; color: var(--paper); text-underline-offset: 4px }
+.complet-link .i { transition: transform var(--dur-state) var(--ease) }
+@media (hover: hover) and (pointer: fine) { .complet-link:hover { color: var(--gold) } .complet-link:hover .i { transform: translateX(var(--s-50)) } }
+@media (min-width: 1024px) {
+  .complet-now { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--s-900); padding-block: var(--s-800) }
+}
+.complet-next { margin-top: var(--s-800) }

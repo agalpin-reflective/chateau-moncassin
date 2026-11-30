@@ -20,11 +20,11 @@ const formulesData = JSON.stringify(Object.fromEntries(formules.map((f) => [f.id
       <header class="page-head">
         <p class="eyebrow" id="merci-eyebrow">{paymentEnabled ? thanks.eyebrow : thanks.eyebrowDemo}</p>
         <h1 class="page-title" id="merci-title">{thanks.copy.titleSelf}</h1>
-        <p class="page-intro">{thanks.intro}</p>
+        <p class="page-intro" data-merci-active>{thanks.intro}</p>
       </header>
 
       <section class="cert" id="certificat" aria-label="Votre certificat de parrainage" data-formules={formulesData} data-copy={JSON.stringify(thanks.copy)} data-api={paymentEnabled ? apiUrl : ''}>
-        <div class="cert-stage">
+        <div class="cert-stage" data-merci-active>
           <div class="cert-tilt">
             <div class="cert-sheet" id="cert-sheet">
               <noscript><p class="cert-noscript">{thanks.noscript}</p></noscript>
@@ -34,7 +34,7 @@ const formulesData = JSON.stringify(Object.fromEntries(formules.map((f) => [f.id
         </div>
 
         <form class="form cert-form" id="cert-form" novalidate>
-          <h2 class="cert-form-title" id="cert-form-title">{thanks.formTitle}</h2>
+          <h2 class="cert-form-title" id="cert-form-title" data-merci-active>{thanks.formTitle}</h2>
           <div class="cert-summary" id="cert-summary" hidden>
             <dl>
               <div><dt>{thanks.summary.name}</dt><dd id="s-name"></dd></div>
@@ -85,7 +85,7 @@ const formulesData = JSON.stringify(Object.fromEntries(formules.map((f) => [f.id
             </div>
           </fieldset>
           </div>
-          <div class="cert-actions">
+          <div class="cert-actions" data-merci-active>
             <button class="btn btn-primary" type="button" id="cert-download" disabled>
               <Icon name="download-minimalistic-linear" />
               <span class="btn-label">Télécharger le PDF</span>
@@ -94,7 +94,7 @@ const formulesData = JSON.stringify(Object.fromEntries(formules.map((f) => [f.id
           </div>
           <p class="cert-status" id="cert-status" role="status"></p>
           {paymentEnabled && (
-            <aside class="cert-help" id="cert-help" data-email={contactEmail ?? ''} data-subject={thanks.help.subject}>
+            <aside class="cert-help" id="cert-help" data-merci-active data-email={contactEmail ?? ''} data-subject={thanks.help.subject}>
               <Icon name="letter-linear" />
               <div>
                 <h3>{thanks.help.title}</h3>
@@ -106,14 +106,14 @@ const formulesData = JSON.stringify(Object.fromEntries(formules.map((f) => [f.id
               </div>
             </aside>
           )}
-          <ul class="cert-tips">
+          <ul class="cert-tips" data-merci-active>
             {thanks.tips.map((tip) => <li class:list={[{ 'tip-gift': tip.gift }]}><Icon name={tip.icon} size="sm" /> {tip.text}</li>)}
           </ul>
         </form>
       </section>
 
-      <h2 class="merci-next">{thanks.nextTitle}</h2>
-      <ol class="page-steps">
+      <h2 class="merci-next" data-merci-active>{thanks.nextTitle}</h2>
+      <ol class="page-steps" data-merci-active>
         {thanks.next.map((s, i) => (
           <li>
             <span class="step-n">{String(i + 1).padStart(2, '0')}</span>

@@ -50,11 +50,20 @@ Le parcours, paiement activé :
 3. La banque notifie l'API (`/api/v1/payments/etransactions/notification`). L'API vérifie la signature de la banque et le montant, passe la commande à « payée », puis envoie un email au château et un à l'acheteur.
 4. L'acheteur revient sur `/merci?ref=…&t=…`, qui affiche son certificat.
 
+### Souscriptions fermées et invitations
+
+Deux réglages du backoffice du château (dépôt `chateau-moncassin-backoffice`) changent ce que montre `/souscrire`, paiement activé :
+
+- **Souscriptions fermées.** Le château ferme les souscriptions à la main, ou fixe un plafond de parrainages en cours. La page le demande à l'API à chaque chargement (`GET /api/v1/subscriptions`) ; fermées, le formulaire laisse la place à la page « Le Cercle est complet » (`src/components/Complet.astro`, textes dans `closed` de `content.ts`) : ce qui se passe à la vigne ce mois ci, ce qui attendra le prochain parrain, et la phrase que le château a pu écrire dans le backoffice. Le formulaire reste invisible le temps de la réponse (au plus 1,2 seconde), pour ne pas apparaître puis disparaître ; sans réponse il s'affiche, et c'est l'API qui refuserait la commande (`409 SUBSCRIPTIONS_CLOSED`, géré aussi).
+- **Invitation.** Un lien `/souscrire?invitation=CODE`, créé dans le backoffice, offre un parrainage sans paiement (jeu concours, partenaire). La page vérifie le code (`GET /api/v1/invitations/CODE`), impose la formule de l'invitation, n'affiche ni prix ni paiement, puis ouvre le certificat. Le lien ne sert qu'une fois et fonctionne même souscriptions fermées. Un lien déjà utilisé, expiré ou annulé l'explique, et la page redevient celle de tout le monde.
+
+Le bouton « Me prévenir à la réouverture » de la page « complet » écrit au château : il n'apparaît qu'une fois `site.legal.email` renseigné dans `src/data/site.ts`.
+
 ### API
 
 L'API vit dans son propre dépôt, privé : `agalpin-reflective/chateau-moncassin-api` (Node 24, TypeScript, Express 5, TypeORM, Postgres). Elle est déployée comme une seconde application du même Coolify, sous le chemin `/api` du domaine du site. Son README décrit ses routes, sa configuration (identifiants du contrat, clé publique de la banque, SMTP) et la mise en garde sur la clé HMAC.
 
-Pour essayer le paiement en local : lancer l'API depuis son dépôt (`npm run start:dev`, port 4100), puis créer ici un `.env` avec `PUBLIC_PAYMENT_ENABLED=true`. Le serveur de développement du site relaie `/api` vers `localhost:4100`. La banque ne peut pas notifier une machine locale : le passage à « payée » se teste sur un serveur joignable.
+Pour essayer le paiement en local : lancer l'API depuis son dépôt (`npm run start:dev`, port 4100), puis créer ici un `.env` avec `PUBLIC_PAYMENT_ENABLED=true`. Le serveur de développement du site relaie `/api` vers `localhost:4100` (ou vers `API_PROXY_TARGET`, quand ce port est pris par une autre instance). La banque ne peut pas notifier une machine locale : le passage à « payée » se teste sur un serveur joignable.
 
 Le prix, les formules et les pays livrés de l'API (`src/v1/catalogue.ts`) doivent rester alignés avec `src/data/site.ts` et `src/data/content.ts`. La livraison est limitée à la France (outre mer compris), à la Belgique et au Luxembourg (`deliveryCountries`) : le formulaire refuse tout autre pays, et l'API doit imposer la même liste. Le prix est le même partout ; le site annonce, sans les chiffrer, des frais de livraison supplémentaires pour la Belgique, le Luxembourg et l'outre mer.
 
@@ -62,7 +71,7 @@ Le prix, les formules et les pays livrés de l'API (`src/v1/catalogue.ts`) doive
 
 Après le paiement, la page `/merci` affiche le certificat, au nom du parrain et daté du jour du paiement, et le propose en PDF (A4 paysage) ou à l'impression. Deux cas sont prévus dès le formulaire : « pour moi » (certificat au nom de l'acheteur) et « pour offrir » (certificat au nom de la personne, avec « Un cadeau de … » et un message facultatif).
 
-- Paiement activé, le certificat n'est délivré que pour une commande payée : la page relit la commande auprès de l'API avec le lien personnel (`ref` et `t`), aussi envoyé par email. Le nom, la formule et la date viennent du serveur et ne sont pas modifiables ; seule la dédicace se règle.
+- Paiement activé, le certificat n'est délivré que pour une commande payée ou ouverte par une invitation ; une commande remboursée par le château n'en a plus, et la page le dit. La page relit la commande auprès de l'API avec le lien personnel (`ref` et `t`), aussi envoyé par email. Le nom, la formule et la date viennent du serveur et ne sont pas modifiables ; seule la dédicace se règle.
 - En mode démonstration, la souscription est gardée dans le navigateur (`src/scripts/lib/order.ts`) et tout reste modifiable.
 - Le dessin est décrit une seule fois (`src/scripts/certificate/layout.ts`) et rendu deux fois : en SVG pour l'aperçu et l'impression, en PDF vectoriel avec `pdf-lib` pour le téléchargement (module chargé au clic seulement, environ 1 Mo).
 - Contrôle hors navigateur : `node tools/render-certificate.mjs exemple.pdf` (ajouter `cadeau` pour la variante offerte).
@@ -101,10 +110,10 @@ La CI GitHub Actions (`.github/workflows/ci.yml`) lance `npm run check` et `npm 
 ```
 src/
   assets/            photos sources (optimisées au build)
-  components/        une section de la page d'accueil par composant, plus le logo, le cep (Vine) et le formulaire
+  components/        une section de la page d'accueil par composant, plus le logo, le cep (Vine), le formulaire et la page « Le Cercle est complet »
   data/
     site.ts          informations du château, tarif, liens de paiement
-    content.ts       formules, année de la vigne, tee shirt, alentours, FAQ, avantages
+    content.ts       formules, année de la vigne, tee shirt, alentours, FAQ, avantages, invitation, page « complet »
     logo.ts          tracé du logo officiel du château
     vine.ts          géométrie du pied de vigne (cadran, tee shirt, certificat)
   layouts/           gabarit commun (SEO, navigation, porte d'âge, pied de page)
@@ -124,7 +133,8 @@ tools/render-certificate.mjs   génère un certificat d'exemple en PDF avec le c
 
 Les champs manquants s'affichent « À compléter » en rouge sur les pages concernées.
 
-- `src/data/site.ts` : capital, siège, RCS, SIRET, TVA, directeur de la publication, email, téléphone, hébergeur
+- `src/data/site.ts` : capital, siège, RCS, SIRET, TVA, directeur de la publication, email (il fait aussi apparaître le bouton « Me prévenir à la réouverture »), téléphone, hébergeur
+- Texte de la page « Le Cercle est complet » (`closed` dans `content.ts`), à valider par le château
 - Conditions générales de vente (page `conditions`)
 - Durée de conservation des données de commande (page `confidentialite`)
 - Identifiants du contrat Up2pay e-Transactions pour ce site et clé publique de la banque (voir Paiement)

@@ -331,6 +331,66 @@ export const faq = [
   },
 ];
 
+/**
+ * Page de souscription, quand la personne arrive avec un lien d'invitation du château (/souscrire?invitation=…).
+ * Le lien est créé dans le backoffice : il offre une formule, sans paiement, une seule fois. Les accolades sont remplacées par le script.
+ */
+export const invitation = {
+  eyebrow: 'Votre invitation',
+  title: 'Le Château Moncassin vous offre un parrainage',
+  intro: "Indiquez le nom du parrain et l'adresse où livrer vos bouteilles. {months} mois de parrainage vous sont offerts : rien n'est à payer.",
+  bannerTitle: 'Invitation du château',
+  banner: "Formule {formule}, offerte par le Château Moncassin. Ce lien ne sert qu'une fois.",
+  price: 'Offert',
+  submit: 'Confirmer mon parrainage',
+  busy: 'Confirmation de votre parrainage',
+  note: 'Invitation du château : aucun paiement ne vous est demandé.',
+  /** Pourquoi un lien n'ouvre plus de parrainage (raisons renvoyées par l'API). */
+  errors: {
+    INVITATION_USED: "Cette invitation a déjà été utilisée. Si c'est la vôtre, votre certificat est dans l'email de confirmation que vous avez reçu.",
+    INVITATION_EXPIRED: "Cette invitation a expiré. Écrivez au château si vous pensez qu'il s'agit d'une erreur.",
+    INVITATION_REVOKED: 'Cette invitation a été annulée par le château.',
+    unknown: "Ce lien d'invitation n'est pas valable. Vérifiez que vous l'avez ouvert en entier.",
+    unreachable: "Votre invitation n'a pas pu être vérifiée. Rechargez la page dans un instant.",
+  },
+};
+
+/**
+ * Page affichée à la place du formulaire de souscription quand le château a fermé les souscriptions
+ * (interrupteur ou plafond de parrainages, réglés dans le backoffice). Elle doit donner envie de revenir.
+ * Rien ici ne promet de date : c'est le château qui l'écrit, s'il le souhaite, dans la phrase du backoffice.
+ */
+export const closed = {
+  pageTitle: 'Le Cercle est complet · Château Moncassin',
+  eyebrow: 'Le Cercle des parrains',
+  title: 'Le Cercle est complet',
+  lead: "Les parrainages de cette saison ont tous trouvé leur parrain. Le Cercle rouvrira ses portes : d'ici là, la vigne continue son année, et vous pouvez déjà la suivre.",
+  /** Intitulé de la phrase écrite par le château dans le backoffice. */
+  messageLabel: 'Un mot du château',
+  cta: {
+    notify: 'Me prévenir à la réouverture',
+    notifySubject: 'Prévenez moi à la réouverture du Cercle des parrains',
+    follow: "Suivre l'année de la vigne",
+    discover: 'Découvrir le parrainage',
+  },
+  notes: [
+    { icon: 'ticket-linear', text: 'Vous avez reçu une invitation du château ? Ouvrez le lien qui vous a été remis : il reste valable.' },
+    { icon: 'verified-check-linear', text: 'Vous êtes déjà parrain ? Votre certificat et vos privilèges restent valables pendant vos douze mois.' },
+  ],
+  now: {
+    eyebrow: 'En ce moment à la vigne',
+    worksLabel: 'Les travaux du moment',
+    link: "Voir toute l'année de la vigne",
+  },
+  next: {
+    eyebrow: 'À la réouverture',
+    title: 'Ce qui vous attendra',
+    text: 'Le parrainage reste le même : une année au rythme du domaine, ses vins, ses vendanges et ses privilèges.',
+  },
+  alt: "Étienne, accroupi dans un rang, écarte les feuilles d'un pied de vigne et soutient une grosse grappe de raisin encore vert",
+  caption: 'La vigne ne ferme jamais : au domaine, chaque saison prépare la suivante.',
+};
+
 /** Textes du certificat de parrainage (aperçu, impression et PDF). Les accolades sont remplacées à la génération. */
 export const certificate = {
   club: 'Le Cercle des parrains',
@@ -360,6 +420,10 @@ export const thanks = {
   /** Textes utilisés par le script de la page. */
   copy: {
     eyebrowPaid: 'Paiement confirmé',
+    eyebrowInvited: 'Invitation confirmée',
+    eyebrowRefunded: 'Commande remboursée',
+    titleRefunded: 'Ce parrainage a été annulé',
+    refunded: "Cette commande a été remboursée : le parrainage est annulé et son certificat n'est plus délivré. Le détail du remboursement vous a été envoyé par email.",
     pending: 'Votre paiement est en cours de confirmation par la banque. Le certificat apparaît dans quelques secondes.',
     pendingTimeout: "La banque n'a pas encore confirmé votre paiement. Rechargez cette page dans une minute : votre lien reste valable, et il vous est aussi envoyé par email.",
     invalidLink: "Ce lien de certificat n'est pas valable. Utilisez le lien reçu par email après votre paiement.",
@@ -390,7 +454,7 @@ export const thanks = {
   help: { title: 'Une erreur ou un souci ?', text: 'Si le nom est mal orthographié ou si votre commande pose problème, écrivez au château. Nous corrigeons le certificat pour vous.', cta: 'Écrire au château', subject: 'Certificat de parrainage' },
   nextTitle: 'Et maintenant',
   next: [
-    { title: 'Vos cadeaux sont préparés', text: `Les bouteilles et, selon la formule, le tee shirt sont livrés ${deliveryDelay} à l'adresse indiquée au paiement. Les frais d'envoi sont inclus en France métropolitaine.` },
+    { title: 'Vos cadeaux sont préparés', text: `Les bouteilles et, selon la formule, le tee shirt sont livrés ${deliveryDelay} à l'adresse indiquée à la commande. Les frais d'envoi sont inclus en France métropolitaine.` },
     { title: 'Réservez la journée de vendanges', text: 'Contactez le {house} pour choisir la journée au domaine, repas compris.' },
     { title: 'Profitez des privilèges', text: "Les réductions sont nominatives : elles sont au nom inscrit sur le certificat, pendant les douze mois qui suivent l'achat." },
   ],

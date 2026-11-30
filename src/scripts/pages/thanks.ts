@@ -45,7 +45,10 @@ const slug = (text: string) =>
 /** Ce que l'API renvoie d'une commande au porteur de son lien (voir src/v1/routes/orders.ts du dépôt chateau-moncassin-api). */
 interface ServerOrder {
   reference: string;
-  status: 'PENDING' | 'PAID';
+  /** « REFUNDED » : commande entièrement remboursée, le parrainage est annulé et le certificat n'est plus délivré. */
+  status: 'PENDING' | 'PAID' | 'REFUNDED';
+  /** Vrai quand le parrainage a été ouvert par une invitation du château, sans paiement. */
+  invited?: boolean;
   formule: { id: string };
   recipient: string;
   gift: boolean;
@@ -82,6 +85,8 @@ export function initThanks(): void {
   const serverMode = Boolean(api && reference && accessToken);
   /* Sans API (démonstration), le certificat est libre. Avec, il attend la confirmation du paiement. */
   let confirmed = !api;
+  /* Commande remboursée : plus de certificat, la page le dit et s'arrête là. */
+  let refunded = false;
   let notice = '';
 
   const stored = api ? null : loadOrder();
@@ -167,8 +172,8 @@ export function initThanks(): void {
     const first = order.buyer.trim().split(/\s+/)[0];
     const title = $('#merci-title');
     /* Tant que la banque n'a pas confirmé, le titre ne promet rien. */
-    const heading = api && !confirmed ? copy.titlePending : order.gift ? copy.titleGift : copy.titleSelf;
-    if (title) title.textContent = heading + (first && (confirmed || !api) ? `, ${first}` : '');
+    const heading = refunded ? copy.titleRefunded : api && !confirmed ? copy.titlePending : order.gift ? copy.titleGift : copy.titleSelf;
+    if (title) title.textContent = heading + (first && !refunded && (confirmed || !api) ? `, ${first}` : '');
     say(notice || (ready() ? '' : copy.missing));
   };
 
@@ -251,12 +256,21 @@ export function initThanks(): void {
       return;
     }
     const data = (await response.json()) as ServerOrder;
+    const eyebrow = $('#merci-eyebrow');
+    if (data.status === 'REFUNDED') {
+      /* Rien de la commande n'est affiché : ni certificat, ni récapitulatif, ni suite. */
+      refunded = true;
+      notice = copy.refunded;
+      if (eyebrow) eyebrow.textContent = copy.eyebrowRefunded;
+      $$('[data-merci-active]').forEach((el) => (el.hidden = true));
+      render();
+      return;
+    }
     applyServerOrder(data);
     if (data.status === 'PAID') {
       confirmed = true;
       notice = '';
-      const eyebrow = $('#merci-eyebrow');
-      if (eyebrow) eyebrow.textContent = copy.eyebrowPaid;
+      if (eyebrow) eyebrow.textContent = data.invited ? copy.eyebrowInvited : copy.eyebrowPaid;
       render();
       return;
     }

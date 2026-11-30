@@ -2,6 +2,13 @@
 .sous { position: relative; padding-top: calc(env(safe-area-inset-top, 0px) + var(--s-900) + var(--s-400)); padding-bottom: var(--s-700) }
 @media (min-width: 1024px) { .sous { padding-bottom: var(--s-900) } }
 .sous-grid { display: grid; gap: var(--s-600) }
+/*
+ * Tant que le site ne sait pas si les souscriptions sont ouvertes, le formulaire reste invisible : il ne doit pas apparaître
+ * puis céder la place à la page « Le Cercle est complet ». Le script retire l'attribut dès la réponse de l'API ;
+ * sans réponse, le formulaire se montre de lui même (c'est l'API qui refuserait alors la commande).
+ */
+.sous[data-gate='checking'] .sous-grid { opacity: 0; animation: gate-reveal var(--dur-state) var(--ease) var(--dur-reveal) forwards }
+@keyframes gate-reveal { to { opacity: 1 } }
 @media (min-width: 1024px) { .sous-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--s-900); align-items: start } }
 .sous-copy { display: grid; gap: var(--s-300); max-width: 600px }
 .sous-copy > p:not(.eyebrow) { color: var(--paper-2) }
@@ -49,6 +56,11 @@
 .check .err { grid-column: 2 }
 .form-alert { display: flex; gap: var(--s-75); padding: var(--s-200); border: 1px solid var(--error); border-radius: var(--r-md); background: var(--wine-soft); color: var(--paper); font-size: 14px; line-height: 20px }
 .form-alert:focus { outline: none }
+/* Invitation du château : la formule est offerte et imposée, elle remplace le choix de la formule. */
+.invite { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--s-200); align-items: start; padding: var(--s-200); border: 1px solid var(--gold-line); border-radius: var(--r-md); background: var(--gold-soft) }
+.invite-icon { width: 40px; height: 40px; border-radius: var(--r-pill); background: var(--gold); color: var(--ink); display: grid; place-items: center }
+.invite strong { display: block; font-weight: 600 }
+.invite p { font-size: 14px; line-height: 20px; color: var(--paper-2) }
 .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-200) }
 .form-note { font-size: 12px; line-height: 16px; color: var(--paper-2); display: flex; align-items: center; gap: var(--s-75) }
 .form-skel { position: absolute; inset: 0; display: grid; gap: var(--s-300); align-content: start; background: var(--ink) }

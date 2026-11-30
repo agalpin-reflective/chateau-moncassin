@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Souscription from '../components/Souscription.astro';
+import Complet from '../components/Complet.astro';
 import { site, formatPrice } from '../data/site';
 import { shippingIncluded } from '../data/content';
 ---
@@ -9,4 +10,5 @@ import { shippingIncluded } from '../data/content';
   description={`Souscrivez votre parrainage d'un pied de vigne au Château Moncassin : choisissez votre formule, ${site.offer.months} mois pour ${formatPrice(site.offer.priceTTC)}, ${shippingIncluded}.`}
 >
   <Souscription />
+  <Complet />
 </BaseLayout>

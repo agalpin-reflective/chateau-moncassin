@@ -1,0 +1,98 @@
+---
+/**
+ * Page « Le Cercle est complet » : elle remplace le formulaire de souscription quand le château a fermé les souscriptions
+ * (réglage du backoffice, lu auprès de l'API par scripts/pages/subscription.ts). Masquée par défaut : sans réponse de l'API,
+ * c'est le formulaire qui s'affiche. Elle ne vend rien : elle dit ce qui se passe à la vigne et ce qui attend le prochain parrain.
+ */
+import { Picture } from 'astro:assets';
+import vigne from '../assets/vigne.jpg';
+import Icon from './Icon.astro';
+import { closed, experiences, stages } from '../data/content';
+import { site } from '../data/site';
+import { href } from '../lib/url';
+
+const email = site.legal.email;
+/* Étape affichée par défaut ; le script la remplace par celle du mois en cours. */
+const first = stages[0];
+const stagesData = JSON.stringify(stages.map((s) => ({ from: s.from, to: s.to, when: s.when, title: s.title, text: s.text, works: s.works })));
+---
+<section class="complet" id="complet" aria-labelledby="complet-title" data-page-title={closed.pageTitle} hidden>
+  <div class="wrap">
+    <div class="complet-grid">
+      <div class="complet-copy">
+        <p class="eyebrow">{closed.eyebrow}</p>
+        <h1 class="complet-title" id="complet-title" tabindex="-1">{closed.title}</h1>
+        <p class="lead">{closed.lead}</p>
+        <p class="form-alert" id="complet-alert" role="alert" hidden></p>
+        <div class="complet-message" id="complet-message" hidden>
+          <p class="eyebrow">{closed.messageLabel}</p>
+          <p class="complet-message-text" id="complet-message-text"></p>
+        </div>
+        <div class="complet-cta">
+          {email && (
+            <a class="btn btn-primary" href={`mailto:${email}?subject=${encodeURIComponent(closed.cta.notifySubject)}`}>
+              <Icon name="bell-linear" /> {closed.cta.notify}
+            </a>
+          )}
+          <a class:list={['btn', email ? 'btn-ghost' : 'btn-primary']} href={href('#annee')}>{closed.cta.follow} <Icon name="arrow-right-linear" class="i-arrow" /></a>
+          {!email && <a class="btn btn-ghost" href={href('#principe')}>{closed.cta.discover}</a>}
+        </div>
+        <ul class="complet-notes">
+          {closed.notes.map((note) => <li><Icon name={note.icon} size="sm" /> <span>{note.text}</span></li>)}
+        </ul>
+      </div>
+      <figure class="complet-media">
+        <div class="complet-frame">
+          <Picture
+            src={vigne}
+            formats={['avif', 'webp']}
+            widths={[480, 760, 1200]}
+            sizes="(min-width: 1024px) 520px, 92vw"
+            alt={closed.alt}
+            loading="eager"
+            decoding="async"
+          />
+        </div>
+        <figcaption>{closed.caption}</figcaption>
+      </figure>
+    </div>
+
+    <div class="complet-now" id="complet-now" data-stages={stagesData}>
+      <div class="complet-now-head">
+        <p class="eyebrow">{closed.now.eyebrow}</p>
+        <p class="complet-when" id="now-when">{first.when}</p>
+      </div>
+      <div class="complet-now-body">
+        <h2 class="complet-now-title" id="now-title">{first.title}</h2>
+        <p id="now-text">{first.text}</p>
+        <div class="complet-works">
+          <p class="complet-works-label">{closed.now.worksLabel}</p>
+          <ul id="now-works">
+            {first.works.map((work) => <li>{work}</li>)}
+          </ul>
+        </div>
+        <a class="complet-link" href={href('#annee')}>{closed.now.link} <Icon name="arrow-right-linear" size="sm" class="i-arrow" /></a>
+      </div>
+    </div>
+
+    <div class="complet-next">
+      <div class="sec-head">
+        <p class="eyebrow">{closed.next.eyebrow}</p>
+        <h2 class="h2">{closed.next.title}</h2>
+        <p>{closed.next.text}</p>
+      </div>
+      <ul class="xp-list">
+        {experiences.map((x) => (
+          <li class="xp">
+            <span class="xp-icon"><Icon name={x.icon} size="lg" /></span>
+            <div class="xp-body">
+              <h3>{x.title}</h3>
+              <p>{x.text}</p>
+            </div>
+            <p class="xp-tag"><Icon name={x.tagIcon} size="sm" /> {x.tag}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

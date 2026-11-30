@@ -2,6 +2,7 @@ import { $, $$ } from '../lib/dom';
 import { gsap, ScrollTrigger, finePointer, motion } from '../lib/motion';
 import { ease } from '../lib/ease';
 import { newReference, saveOrder } from '../lib/order';
+import { getLenis } from '../core/smooth-scroll';
 
 type Key = 'prenom' | 'nom' | 'pays' | 'adresse' | 'cp' | 'ville' | 'bprenom' | 'bnom' | 'email' | 'age';
 interface FormuleInfo {
@@ -17,6 +18,33 @@ interface CountryInfo {
   zipError: string;
   extraCost: boolean;
   extraCostZip?: string;
+}
+/** Ce que l'API dit de l'ouverture des souscriptions (`GET /v1/subscriptions`) : le château les ferme à la main, ou un plafond est atteint. */
+interface GateState {
+  open: boolean;
+  reason: 'CLOSED' | 'FULL' | null;
+  /** Phrase écrite par le château dans le backoffice, affichée sur la page « Le Cercle est complet ». */
+  message: string | null;
+}
+/** Une étape de l'année de la vigne (`stages` dans content.ts), pour dire ce qui se passe au domaine ce mois ci. */
+interface StageInfo {
+  from: number;
+  to: number;
+  when: string;
+  title: string;
+  text: string;
+  works: string[];
+}
+/** Textes du mode invitation (`invitation` dans content.ts). */
+interface InvitationCopy {
+  eyebrow: string;
+  title: string;
+  intro: string;
+  banner: string;
+  price: string;
+  submit: string;
+  busy: string;
+  errors: Record<string, string>;
 }
 
 const MESSAGES = {
@@ -55,6 +83,10 @@ const API_FIELDS: Record<string, Key> = {
  * Quand le paiement est activé, la validation ouvre une commande auprès de l'API (dépôt chateau-moncassin-api), qui renvoie
  * un formulaire signé : le navigateur l'envoie tel quel à la page de paiement du Crédit Agricole.
  * Sinon le formulaire reste en mode démonstration et rien ne quitte le navigateur.
+ *
+ * Avec le paiement, la page demande aussi à l'API si les souscriptions sont ouvertes : fermées, la page
+ * « Le Cercle est complet » (Complet.astro) prend la place du formulaire. Et un lien d'invitation du château
+ * (?invitation=…) ouvre le parrainage sans paiement, dans la formule fixée par l'invitation, même souscriptions fermées.
  */
 export function initSubscription(): void {
   const form = $<HTMLFormElement>('#form');
@@ -63,6 +95,11 @@ export function initSubscription(): void {
   const formules = JSON.parse(form.dataset.formules ?? '{}') as Record<string, FormuleInfo>;
   const countries = JSON.parse(form.dataset.countries ?? '{}') as Record<string, CountryInfo>;
   const api = form.dataset.api ?? '';
+  const section = form.closest<HTMLElement>('.sous');
+  const invitationCopy = JSON.parse(form.dataset.invitation ?? '{}') as InvitationCopy;
+  const merciUrl = form.dataset.merci ?? '/merci';
+  /** Code de l'invitation en cours, une fois vérifiée auprès de l'API. Vide : parcours payant. */
+  let invitationCode = '';
   const fields = {
     prenom: $<HTMLInputElement>('#f-prenom', form)!,
     nom: $<HTMLInputElement>('#f-nom', form)!,
@@ -95,7 +132,7 @@ export function initSubscription(): void {
   const alertBox = $('#form-alert', form);
   const submitButton = $<HTMLButtonElement>('#f-submit', form)!;
   const submitLabel = $('.btn-label', submitButton)!;
-  const idleLabel = submitLabel.textContent ?? '';
+  let idleLabel = submitLabel.textContent ?? '';
   const done = $('#form-done');
   let submitted = false;
 
@@ -250,11 +287,139 @@ export function initSubscription(): void {
     submitLabel.textContent = label;
   };
 
-  const showAlert = (text: string) => {
+  /* `focus` : faux pour un message posé au chargement, qui ne doit pas déplacer le curseur de la personne. */
+  const showAlert = (text: string, focus = true) => {
     if (!alertBox) return;
     alertBox.textContent = text;
     alertBox.hidden = !text;
-    if (text) alertBox.focus();
+    if (text && focus) alertBox.focus();
+  };
+
+  /** L'étape de l'année de la vigne du mois en cours. L'année du vignoble commence en novembre : novembre vaut 0, octobre 11. */
+  const showCurrentStage = (closed: HTMLElement) => {
+    const box = $('#complet-now', closed);
+    const all = JSON.parse(box?.dataset.stages ?? '[]') as StageInfo[];
+    const month = (new Date().getMonth() + 2) % 12;
+    const stage = all.find((candidate) => month >= candidate.from && month < candidate.to);
+    if (!box || !stage) return;
+    const set = (id: string, text: string) => {
+      const el = $(`#${id}`, box);
+      if (el) el.textContent = text;
+    };
+    set('now-when', stage.when);
+    set('now-title', stage.title);
+    set('now-text', stage.text);
+    $('#now-works', box)?.replaceChildren(
+      ...stage.works.map((work) => {
+        const item = document.createElement('li');
+        item.textContent = work;
+        return item;
+      }),
+    );
+  };
+
+  /**
+   * Souscriptions fermées par le château : la page « Le Cercle est complet » prend la place du formulaire.
+   * `notice` : ce qu'il reste à dire à la personne (une invitation qui ne vaut plus). `focus` : la fermeture
+   * est apprise après un envoi, la page remonte à son titre.
+   */
+  const showClosed = (message: string | null, { notice = '', focus = false } = {}) => {
+    const closed = $('#complet');
+    if (!closed || !section) return;
+    section.hidden = true;
+    const box = $('#complet-message', closed);
+    const text = $('#complet-message-text', closed);
+    if (box && text) {
+      text.textContent = message ?? '';
+      box.hidden = !message;
+    }
+    const alert = $('#complet-alert', closed);
+    if (alert) {
+      alert.textContent = notice;
+      alert.hidden = !notice;
+    }
+    showCurrentStage(closed);
+    closed.hidden = false;
+    if (closed.dataset.pageTitle) document.title = closed.dataset.pageTitle;
+    if (focus) {
+      const lenis = getLenis();
+      if (lenis) lenis.scrollTo(0, { immediate: true });
+      else window.scrollTo(0, 0);
+      $('#complet-title', closed)?.focus({ preventScroll: true });
+    }
+    if (motion) {
+      /* Opacité seule, sans masquer : le titre vient peut être de recevoir le curseur, et un élément masqué le perdrait. */
+      gsap.fromTo($$('.complet-copy > *, .complet-media', closed), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease, stagger: 0.06, clearProps: 'transform,opacity' });
+      ScrollTrigger.refresh();
+    }
+  };
+
+  /**
+   * Demande à l'API si les souscriptions sont ouvertes, et affiche la page « complet » sinon. Rend vrai quand le formulaire reste.
+   * Sans réponse, il reste : l'API refuserait de toute façon la commande.
+   */
+  const checkGate = async (options: { notice?: string; focus?: boolean } = {}): Promise<boolean> => {
+    try {
+      const response = await fetch(`${api}/v1/subscriptions`, { headers: { Accept: 'application/json' } });
+      if (!response.ok) return true;
+      const state = (await response.json()) as GateState;
+      if (state.open) return true;
+      showClosed(state.message, options);
+      return false;
+    } catch {
+      return true;
+    }
+  };
+
+  const invitationError = (reason: unknown, status: number) =>
+    invitationCopy.errors[String(reason ?? '')] ?? (status === 404 ? invitationCopy.errors.unknown : invitationCopy.errors.unreachable);
+
+  /** Passe le formulaire en mode invitation : la formule est celle du château, offerte, et rien n'est à payer. */
+  const enterInvitation = (code: string, formule: { id: string; label: string }) => {
+    invitationCode = code;
+    setFormule(formule.id, false);
+    const set = (selector: string, text: string) => {
+      const el = $(selector);
+      if (el) el.textContent = text;
+    };
+    const show = (selector: string, visible: boolean) => {
+      const el = $(selector);
+      if (el) el.hidden = !visible;
+    };
+    show('#formule-fields', false);
+    set('#invite-text', invitationCopy.banner.replace('{formule}', formule.label));
+    show('#invite', true);
+    set('#sous-eyebrow', invitationCopy.eyebrow);
+    set('#sous-title', invitationCopy.title);
+    set('#sous-intro', invitationCopy.intro);
+    set('#t-price', invitationCopy.price);
+    show('#note-payment', false);
+    show('#note-invitation', true);
+    idleLabel = invitationCopy.submit;
+    submitLabel.textContent = idleLabel;
+    if (motion) ScrollTrigger.refresh();
+  };
+
+  /**
+   * Vérifie le lien d'invitation auprès de l'API. S'il ne vaut plus, la page redevient celle de tout le monde,
+   * avec l'explication. S'il n'a pas pu être vérifié, l'envoi est bloqué : une personne invitée ne doit pas payer par mégarde.
+   */
+  const loadInvitation = async (code: string): Promise<void> => {
+    let response: Response;
+    try {
+      response = await fetch(`${api}/v1/invitations/${encodeURIComponent(code)}`, { headers: { Accept: 'application/json' } });
+    } catch {
+      showAlert(invitationCopy.errors.unreachable, false);
+      submitButton.disabled = true;
+      return;
+    }
+    const data = await response.json().catch(() => null);
+    if (response.ok && data?.formule && formules[data.formule.id]) {
+      enterInvitation(code, data.formule);
+      return;
+    }
+    const notice = invitationError(data?.error?.reason, response.status);
+    if (await checkGate({ notice })) showAlert(notice, false);
   };
 
   /**
@@ -271,11 +436,22 @@ export function initSubscription(): void {
       return;
     }
     const data = await response.json().catch(() => null);
+    /* Invitation : la commande est confirmée sans paiement, la page du certificat s'ouvre aussitôt. Seuls la référence et le jeton sont repris du lien renvoyé. */
+    if (response.ok && invitationCode && typeof data?.certificateUrl === 'string') {
+      location.assign(`${merciUrl}${new URL(data.certificateUrl, location.href).search}`);
+      return;
+    }
     if (!response.ok || !data?.payment) {
       setBusy(false);
+      const reason = String(data?.error?.reason ?? '');
       const refused = String(data?.error?.details?.field ?? '');
       const field = API_FIELDS[refused];
-      if (response.status === 400 && refused === 'teeSize') {
+      if (reason === 'SUBSCRIPTIONS_CLOSED') {
+        /* Le château a fermé les souscriptions depuis l'ouverture de la page. */
+        if (await checkGate({ focus: true })) showAlert(ALERTS.server);
+      } else if (invitationCode && (reason.startsWith('INVITATION_') || response.status === 404)) {
+        showAlert(invitationError(reason, response.status));
+      } else if (response.status === 400 && refused === 'teeSize') {
         showSizeError(MESSAGES.taille);
         sizeRadios[0]?.focus();
       } else if (response.status === 400 && field) {
@@ -306,6 +482,16 @@ export function initSubscription(): void {
   const returned = params.get('paiement');
   if (returned === 'refuse' || returned === 'annule') showAlert(ALERTS[returned]);
 
+  /*
+   * Avec le paiement branché, le formulaire attend d'être montré (attribut `data-gate`, voir souscription.css) :
+   * d'abord savoir si la personne vient avec une invitation, ou si les souscriptions sont fermées.
+   */
+  const reveal = () => section?.removeAttribute('data-gate');
+  const invited = params.get('invitation') ?? '';
+  if (!api) reveal();
+  else if (invited) void loadInvitation(invited).finally(reveal);
+  else void checkGate().finally(reveal);
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     submitted = true;
@@ -330,8 +516,9 @@ export function initSubscription(): void {
     showAlert('');
 
     if (api) {
-      setBusy(true, 'Ouverture du paiement sécurisé');
+      setBusy(true, invitationCode ? invitationCopy.busy : 'Ouverture du paiement sécurisé');
       openPayment({
+        ...(invitationCode ? { invitation: invitationCode } : {}),
         formule,
         firstName: fields.prenom.value.trim(),
         lastName: fields.nom.value.trim(),

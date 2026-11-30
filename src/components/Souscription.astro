@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import Logo from './Logo.astro';
-import { formules, teeSizes, deliveryDelay, deliveryCountries, deliveryZone, deliveryIncluded, shippingIncluded, deliveryExtra, deliveryExtraShort } from '../data/content';
+import { formules, teeSizes, deliveryDelay, deliveryCountries, deliveryZone, deliveryIncluded, shippingIncluded, deliveryExtra, deliveryExtraShort, invitation } from '../data/content';
 import { site, paymentEnabled, apiUrl, formatPrice } from '../data/site';
 import { href } from '../lib/url';
 
@@ -13,14 +13,18 @@ const defaultCountry = deliveryCountries[0];
 const countriesData = JSON.stringify(
   Object.fromEntries(deliveryCountries.map((c) => [c.code, { zipLength: c.zipLength, zipPattern: c.zipPattern, zipError: c.zipError, extraCost: c.extraCost, extraCostZip: c.extraCostZip }])),
 );
+/* Textes de l'invitation lus par le script, la durée déjà écrite. */
+const invitationData = JSON.stringify({ ...invitation, intro: invitation.intro.replace('{months}', String(site.offer.months)) });
 ---
-<section class="sous" id="top" aria-labelledby="sous-title">
+{/* `data-gate` : le formulaire reste invisible tant que l'API n'a pas dit si les souscriptions sont ouvertes (voir souscription.css). */}
+<section class="sous" id="top" aria-labelledby="sous-title" data-gate={paymentEnabled ? 'checking' : undefined}>
+  {paymentEnabled && <noscript><style>{".sous[data-gate] .sous-grid { opacity: 1; animation: none }"}</style></noscript>}
   <div class="wrap">
     <div class="sous-grid">
       <div class="sous-copy">
-        <p class="eyebrow">Rejoindre le cercle</p>
+        <p class="eyebrow" id="sous-eyebrow">Rejoindre le cercle</p>
         <h1 class="h2" id="sous-title">Devenir parrain d'un pied de vigne</h1>
-        <p>Choisissez votre formule et indiquez le nom du parrain. {site.offer.months} mois de parrainage pour {formatPrice(site.offer.priceTTC)}, {shippingIncluded}, sans renouvellement automatique.</p>
+        <p id="sous-intro">Choisissez votre formule et indiquez le nom du parrain. {site.offer.months} mois de parrainage pour {formatPrice(site.offer.priceTTC)}, {shippingIncluded}, sans renouvellement automatique.</p>
 
         <form
           class="form"
@@ -29,9 +33,18 @@ const countriesData = JSON.stringify(
           data-formules={formulesData}
           data-countries={countriesData}
           data-api={paymentEnabled ? apiUrl : ''}
+          data-invitation={invitationData}
+          data-merci={href('merci')}
         >
           <p class="form-alert" id="form-alert" role="alert" tabindex="-1" hidden></p>
-          <fieldset>
+          <div class="invite" id="invite" hidden>
+            <span class="invite-icon"><Icon name="ticket-linear" /></span>
+            <div>
+              <strong>{invitation.bannerTitle}</strong>
+              <p id="invite-text"></p>
+            </div>
+          </div>
+          <fieldset id="formule-fields">
             <legend>Votre formule</legend>
             <div class="opts">
               {formules.map((fo, i) => (
@@ -162,7 +175,10 @@ const countriesData = JSON.stringify(
             </button>
           </div>
           {paymentEnabled ? (
-            <p class="form-note"><Icon name="shield-check-linear" size="sm" /> Paiement par carte bancaire sur la page sécurisée du Crédit Agricole. Le château ne voit jamais vos coordonnées bancaires.</p>
+            <Fragment>
+              <p class="form-note" id="note-payment"><Icon name="shield-check-linear" size="sm" /> Paiement par carte bancaire sur la page sécurisée du Crédit Agricole. Le château ne voit jamais vos coordonnées bancaires.</p>
+              <p class="form-note" id="note-invitation" hidden><Icon name="ticket-linear" size="sm" /> {invitation.note}</p>
+            </Fragment>
           ) : (
             <p class="form-note"><Icon name="shield-check-linear" size="sm" /> Version de démonstration : rien n'est envoyé ni enregistré, aucun paiement n'est demandé.</p>
           )}
@@ -207,7 +223,7 @@ const countriesData = JSON.stringify(
             </dl>
             <div class="perforation" aria-hidden="true"></div>
             <div class="ticket-foot">
-              <p class="ticket-price">{formatPrice(site.offer.priceTTC)}</p>
+              <p class="ticket-price" id="t-price">{formatPrice(site.offer.priceTTC)}</p>
               <p id="t-delivery" data-included={`${deliveryIncluded}, ${deliveryDelay}`} data-extra={deliveryExtraShort}>{deliveryIncluded}, {deliveryDelay}</p>
             </div>
           </div>
