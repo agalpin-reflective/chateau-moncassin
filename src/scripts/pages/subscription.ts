@@ -403,21 +403,25 @@ export function initSubscription(): void {
   /**
    * Vérifie le lien d'invitation auprès de l'API. S'il ne vaut plus, la page redevient celle de tout le monde,
    * avec l'explication. S'il n'a pas pu être vérifié, l'envoi est bloqué : une personne invitée ne doit pas payer par mégarde.
+   * Seuls 404 (inconnu) et 410 (utilisé, expiré, annulé) sont un refus : toute autre réponse, limite de débit ou panne, laisse le doute.
    */
   const loadInvitation = async (code: string): Promise<void> => {
+    const unverified = () => {
+      showAlert(invitationCopy.errors.unreachable, false);
+      submitButton.disabled = true;
+    };
     let response: Response;
     try {
       response = await fetch(`${api}/v1/invitations/${encodeURIComponent(code)}`, { headers: { Accept: 'application/json' } });
     } catch {
-      showAlert(invitationCopy.errors.unreachable, false);
-      submitButton.disabled = true;
-      return;
+      return unverified();
     }
     const data = await response.json().catch(() => null);
     if (response.ok && data?.formule && formules[data.formule.id]) {
       enterInvitation(code, data.formule);
       return;
     }
+    if (response.status !== 404 && response.status !== 410) return unverified();
     const notice = invitationError(data?.error?.reason, response.status);
     if (await checkGate({ notice })) showAlert(notice, false);
   };
