@@ -1,7 +1,5 @@
 /* Grille à filets : chaque lieu dans une case, séparée de ses voisines par un trait d'un pixel. */
 .near { margin-top: var(--s-600); display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden }
-@media (min-width: 640px) { .near { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
-@media (min-width: 1024px) { .near { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
 .near-item { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--s-200); align-items: start; align-content: start; padding: var(--s-300); background: var(--ink); transition: background-color var(--dur-state) var(--ease) }
 @media (hover: hover) and (pointer: fine) { .near-item:hover { background: var(--ink-2) } }
 .near-icon { width: 48px; height: 48px; border-radius: var(--r-pill); border: 1px solid var(--gold-line); display: grid; place-items: center; color: var(--gold) }
@@ -15,9 +13,37 @@
 @media (hover: hover) and (pointer: fine) { .near-map:hover { background: var(--gold-soft) } }
 .near-links a:active { color: var(--gold) }
 @media (hover: hover) and (pointer: fine) { .near-links a:hover { color: var(--gold) } }
+
+/* Les tables citées par le château : deux listes à filets, sous le texte de la case puis à sa droite sur grand écran. */
+.near-tables { grid-column: 1 / -1; display: grid; gap: var(--s-400); margin-top: var(--s-100) }
+.near-group { display: grid; align-content: start; justify-items: start }
+.near-group-title { margin: 0; padding-bottom: var(--s-100); font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--paper-2) }
+.near-group ul { justify-self: stretch; list-style: none; padding: 0; border-top: 1px solid var(--line) }
+.near-group li { border-bottom: 1px solid var(--line) }
+.near-group li a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--s-200); min-height: 48px; padding-block: var(--s-100); color: var(--paper); text-decoration: none; transition: color var(--dur-state) var(--ease) }
+.near-table-name { grid-column: 1; font-size: 16px; line-height: 24px; font-weight: 500 }
+.near-table-place { grid-column: 1; font-size: 14px; line-height: 20px; color: var(--paper-2) }
+.near-group li .i { grid-column: 2; grid-row: 1 / span 2; color: var(--gold) }
+.near-group li a:active { color: var(--gold) }
+@media (hover: hover) and (pointer: fine) { .near-group li a:hover { color: var(--gold) } }
+.near-group .near-map { margin-top: var(--s-200) }
+
+@media (min-width: 640px) {
+  .near { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .near-item--pair, .near-item--wide { grid-column: 1 / -1 }
+  .near-tables { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
 @media (min-width: 1024px) {
-  .near-item { grid-template-columns: minmax(0, 1fr); gap: var(--s-400); padding: var(--s-400) }
+  /* Six pistes : trois cases par rangée, deux sur une rangée incomplète. */
+  .near { grid-template-columns: repeat(6, minmax(0, 1fr)) }
+  .near-item { grid-column: span 2; grid-template-columns: minmax(0, 1fr); gap: var(--s-400); padding: var(--s-400) }
+  .near-item--half { grid-column: span 3 }
+  .near-item--full, .near-item--wide { grid-column: 1 / -1 }
   .near-item h3 { font-size: 30px; line-height: 36px }
+  .near-item--wide { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-rows: auto 1fr; column-gap: var(--s-700) }
+  .near-item--wide > .near-icon { grid-area: 1 / 1 }
+  .near-item--wide > div:not(.near-tables) { grid-area: 2 / 1 }
+  .near-item--wide > .near-tables { grid-area: 1 / 2 / span 2; margin-top: 0 }
 }
 .near-perk { margin-top: var(--s-400); display: flex; gap: var(--s-100); align-items: flex-start; color: var(--paper-2); max-width: 72ch }
 .near-perk .i { color: var(--gold); margin-top: var(--s-25) }

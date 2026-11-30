@@ -2,9 +2,25 @@
 /** Autour du château : ce que l'on trouve à Casteljaloux, pour transformer la journée au domaine en séjour. */
 import Icon from './Icon.astro';
 import { nearby, nearbyIntro, perks } from '../data/content';
+import type { NearbyPlace } from '../data/content';
 import { href } from '../lib/url';
 
 const stay = perks[0];
+
+/*
+ * Les cases simples se rangent par trois (par deux sur tablette) ; une rangée incomplète se partage toute la largeur,
+ * pour que le filet de la grille ne laisse jamais de case vide. La case qui porte des tables prend une rangée entière.
+ */
+const simple = nearby.filter((n) => !n.tables);
+const tail = simple.length % 3;
+const layout = (n: NearbyPlace) => {
+  if (n.tables) return ['near-item--wide'];
+  const index = simple.indexOf(n);
+  return [
+    tail > 0 && index >= simple.length - tail && (tail === 1 ? 'near-item--full' : 'near-item--half'),
+    simple.length % 2 === 1 && index === simple.length - 1 && 'near-item--pair',
+  ];
+};
 ---
 <section class="section alentours" id="alentours" aria-labelledby="alentours-title">
   <div class="wrap">
@@ -15,7 +31,7 @@ const stay = perks[0];
     </div>
     <ul class="near" data-reveal>
       {nearby.map((n) => (
-        <li class="near-item">
+        <li class:list={['near-item', layout(n)]}>
           <span class="near-icon"><Icon name={n.icon} size="lg" /></span>
           <div>
             <h3>{n.title}</h3>
@@ -27,10 +43,31 @@ const stay = perks[0];
                 ))}
               </ul>
             )}
-            {n.map && (
-              <a class="near-map" href={n.map.url} target="_blank" rel="noopener noreferrer"><Icon name="map-point-linear" size="sm" /> {n.map.label}<span class="sr-only"> (Google Maps, nouvel onglet)</span></a>
-            )}
           </div>
+          {n.tables && (
+            <div class="near-tables">
+              {n.tables.map((group) => (
+                <div class="near-group">
+                  <h4 class="near-group-title">{group.label}</h4>
+                  <ul>
+                    {group.items.map((t) => (
+                      <li>
+                        <a href={t.url} target="_blank" rel="noopener noreferrer">
+                          <span class="near-table-name">{t.name}</span>
+                          {t.place && <span class="near-table-place">{t.place}</span>}
+                          <span class="sr-only"> (Google Maps, nouvel onglet)</span>
+                          <Icon name="arrow-right-up-linear" size="sm" />
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  {group.map && (
+                    <a class="near-map" href={group.map.url} target="_blank" rel="noopener noreferrer"><Icon name="map-point-linear" size="sm" /> {group.map.label}<span class="sr-only"> (Google Maps, nouvel onglet)</span></a>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </li>
       ))}
     </ul>

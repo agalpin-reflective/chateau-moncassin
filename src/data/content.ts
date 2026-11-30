@@ -257,9 +257,23 @@ export interface NearbyPlace {
   text: string;
   /** Sites des établissements, fournis par le château. Ils s'ouvrent dans un nouvel onglet. */
   links?: { label: string; url: string }[];
-  /** Carte Google My Maps des lieux de la case (« Restaurants à Casteljaloux », sur le compte Google d'Antoine). Elle épingle La Vieille Auberge, Le Cass', L'Atelier Gourmand, La Brasserie des Cadets et Los Tios. */
+  /**
+   * Tables citées par le château, regroupées par lieu. Chaque nom ouvre une recherche Google Maps sur l'établissement :
+   * le château n'a fourni que les noms et les communes, aucun site. Avant d'en ajouter une, ouvrir son lien et vérifier
+   * qu'il mène à la fiche de l'établissement, pas à une liste de résultats. Une case qui en porte occupe toute la largeur de la grille.
+   */
+  tables?: NearbyTableGroup[];
+}
+
+export interface NearbyTableGroup {
+  label: string;
+  items: { name: string; place?: string; url: string }[];
+  /** Carte Google My Maps du groupe (« Restaurants à Casteljaloux », sur le compte Google d'Antoine). Elle épingle La Vieille Auberge, Le Cass', L'Atelier Gourmand, La Brasserie des Cadets et Los Tios, pas encore Le Grand Café. */
   map?: { label: string; url: string };
 }
+
+/** Recherche Google Maps sur un établissement (nom, adresse ou commune). */
+const mapsSearch = (query: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 
 export const nearby: NearbyPlace[] = [
   {
@@ -280,8 +294,32 @@ export const nearby: NearbyPlace[] = [
   },
   { icon: 'water-linear', title: 'Le lac', text: "Pour une promenade au bord de l'eau." },
   {
-    icon: 'chef-hat-linear', title: 'Les restaurants', text: 'Une multitude de tables pour prolonger la dégustation.',
-    map: { label: 'Voir les restaurants sur la carte', url: 'https://www.google.com/maps/d/viewer?mid=1CdH1quc0m963z3YA7fzkouOsfiLWG6o&ll=44.3145,0.0845&z=16' },
+    icon: 'chef-hat-linear', title: 'Les restaurants', text: 'Une multitude de tables pour prolonger la dégustation, à Casteljaloux et dans les villages voisins.',
+    tables: [
+      {
+        label: 'À Casteljaloux',
+        items: [
+          { name: 'La Vieille Auberge', url: mapsSearch('La Vieille Auberge, 47700 Casteljaloux') },
+          { name: "Le Cass'", url: mapsSearch("Le Cass', 47700 Casteljaloux") },
+          { name: "L'Atelier Gourmand", url: mapsSearch("L'Atelier Gourmand, 47700 Casteljaloux") },
+          { name: 'La Brasserie des Cadets', url: mapsSearch('La Brasserie des Cadets, 47700 Casteljaloux') },
+          { name: 'Los Tios', url: mapsSearch('Los Tios, 47700 Casteljaloux') },
+          { name: 'Le Grand Café', url: mapsSearch('Le Grand Café, 13 place Gambetta, 47700 Casteljaloux') },
+        ],
+        map: { label: 'Voir Casteljaloux sur la carte', url: 'https://www.google.com/maps/d/viewer?mid=1CdH1quc0m963z3YA7fzkouOsfiLWG6o&ll=44.3145,0.0845&z=16' },
+      },
+      {
+        /* Noms relevés auprès des établissements : la note du château disait « Chez Franck » et « L'Escale ». */
+        label: 'Dans les villages voisins',
+        items: [
+          { name: 'Chez Francky', place: 'Villefranche du Queyran', url: mapsSearch('Chez Francky, Grand Rue, 47160 Villefranche-du-Queyran') },
+          { name: 'Chez Marcel', place: 'Lagruère', url: mapsSearch('Chez Marcel, 80 rue de la Briqueterie, 47400 Lagruère') },
+          { name: 'Le Moulin des Saveurs', place: 'Barbaste', url: mapsSearch('Restaurant Le Moulin des Saveurs, Barbaste') },
+          { name: 'Le Vigneron', place: 'Buzet sur Baïse', url: mapsSearch('Le Vigneron, 20 boulevard de la République, 47160 Buzet-sur-Baïse') },
+          { name: "Auberge de l'Escale", place: 'Pont des Sables', url: mapsSearch("Auberge de l'Escale, Pont des Sables, 47200 Fourques-sur-Garonne") },
+        ],
+      },
+    ],
   },
 ];
 
