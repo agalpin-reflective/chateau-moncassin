@@ -12,8 +12,8 @@ interface Props {
 }
 
 const PARTS = /(\{todo\}|\{privacy\}|https?:\/\/[^\s,;]*[^\s,;.]|[\w.]+@[\w.]+\.[a-z]+)/g;
-/* Espaces insécables de la typographie française : un guillemet, un deux points ou un signe % ne commence jamais une ligne. */
-const nbsp = (text: string) => text.replace(/« /g, '« ').replace(/ ([»:;%€])/g, ' $1');
+/* Espaces insécables de la typographie française : un guillemet, un deux points, un tiret ou un signe % ne commence jamais une ligne. */
+const nbsp = (text: string) => text.replace(/« /g, '« ').replace(/ ([»:;%€–])/g, ' $1');
 const parts = Astro.props.text.split(PARTS).filter(Boolean);
 ---
 {parts.map((part) => {

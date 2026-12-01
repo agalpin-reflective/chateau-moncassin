@@ -42,7 +42,8 @@ export const deliveryExtraShort = 'Frais de livraison supplémentaires pour cett
 /**
  * Pays livrés, le premier étant proposé par défaut. Le château n'expédie pas ailleurs : le coût d'envoi du vin y est trop élevé.
  * Le prix est le même partout ; la Belgique, le Luxembourg et l'outre mer (codes postaux 97, et 984 à 988) entraînent des frais supplémentaires.
- * À garder aligné avec `DELIVERY_COUNTRIES` dans src/v1/catalogue.ts de l'API, qui impose la même liste.
+ * À garder aligné avec `DELIVERY_COUNTRIES` dans src/v1/catalogue.ts de l'API, qui impose la même liste,
+ * et avec l'article 4 des conditions générales (`conditions.ts`), qui écrit la même règle.
  */
 export const deliveryCountries: DeliveryCountry[] = [
   {

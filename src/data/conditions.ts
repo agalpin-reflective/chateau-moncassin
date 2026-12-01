@@ -1,12 +1,22 @@
 /**
  * Conditions générales de parrainage : le texte du château, tel qu'il figure dans son document
- * « CONDITIONS GÉNÉRALES DE PARRAINAGE » (signé le 17/10/2026). Le fond n'est pas retouché : toute correction passe par le château.
- * Seule la typographie suit le site : pas de trait d'union (« tee shirt », « email », « Leyritz Moncassin », « ci après »…),
- * apostrophes droites, titres en minuscules, tirets des titres remplacés par une virgule ou deux points.
+ * « CONDITIONS GÉNÉRALES DE PARRAINAGE » (signé le 17/10/2026), avec son orthographe. Ce texte juridique est la seule exception
+ * à la règle du site : il garde ses traits d'union (« tee-shirt », « e-mail », « Leyritz-Moncassin », « ci-après »…) et ses tirets.
+ * Seule la présentation suit le site : apostrophes droites, titres en minuscules.
+ *
+ * Passages alignés sur le site (décision d'Antoine, 2026-12-01), là où le document contredisait ce que le site vend.
+ * Chacun porte un commentaire « Aligné sur le site » qui cite la phrase du document :
+ * - article 4 : l'expédition n'est comprise qu'en France métropolitaine, des frais supplémentaires s'appliquent ailleurs
+ *   (`deliveryCountries` et `deliveryExtra` dans `content.ts`) ;
+ * - article 6 : les formules portent leur nom du site, « Découverte » et « Domaine » (`formules` dans `content.ts`),
+ *   et l'article renvoie à l'article 4 pour les frais d'expédition.
+ * Le reste du fond n'est pas retouché : toute autre correction passe par le château.
+ *
  * Deux repères sont remplacés à l'affichage par la page `/conditions` :
  * - `{todo}` : ce que le château n'a pas encore renseigné (date de mise en application, médiateur de la consommation) ;
  * - `{privacy}` : le lien que le document laissait à compléter, vers la page de confidentialité du site.
- * Quand le château change son texte, reporter ici le nouveau document en entier plutôt que de corriger une phrase de mémoire.
+ * Quand le château change son texte, reporter ici le nouveau document en entier, puis reprendre les passages alignés
+ * s'il contredit encore le site.
  */
 export type TermsBlock =
   | { kind: 'p'; text: string }
@@ -24,8 +34,8 @@ export interface TermsArticle {
 
 export const terms = {
   title: 'Conditions générales de parrainage',
-  programme: "Programme « Parrain d'un pied de vigne », Château Moncassin",
-  company: 'SAS CMEV, Château Moncassin',
+  programme: "Programme « Parrain d'un pied de vigne » – Château Moncassin",
+  company: 'SAS CMEV – Château Moncassin',
   version: 'Version du : {todo}',
   signed: 'Le 17/10/2026 à Leyritz Moncassin',
 };
@@ -36,19 +46,19 @@ export const termsArticles: TermsArticle[] = [
     title: "Identité de l'organisateur",
     blocks: [
       { kind: 'p', text: "Le programme de parrainage « Parrain d'un pied de vigne » est proposé par :" },
-      { kind: 'p', text: "SAS CMEV, société par actions simplifiée, dont le siège social est situé au 114 rue du Château, immatriculée au Registre du commerce et des sociétés d'Agen sous le numéro 941 473 894, exploitant le Château Moncassin, situé au 133 route du Lac, 47700 Leyritz Moncassin." },
-      { kind: 'p', text: "Ci après désignée « l'Organisateur », « la Société » ou « le Domaine »." },
+      { kind: 'p', text: "SAS CMEV, société par actions simplifiée, dont le siège social est situé au 114 rue du Château, immatriculée au Registre du commerce et des sociétés d'Agen sous le numéro 941 473 894, exploitant le Château Moncassin, situé au 133 route du Lac, 47700 Leyritz-Moncassin." },
+      { kind: 'p', text: "Ci-après désignée « l'Organisateur », « la Société » ou « le Domaine »." },
       { kind: 'p', text: 'Coordonnées :' },
       {
         kind: 'list',
         items: [
-          'Adresse : 133 route du Lac, 47700 Leyritz Moncassin',
-          'Email : contact@chateaumoncassin.com',
+          'Adresse : 133 route du Lac, 47700 Leyritz-Moncassin',
+          'E-mail : contact@chateaumoncassin.com',
           'Téléphone : 06 37 23 79 69',
           'Site internet : https://chateaumoncassin.com',
         ],
       },
-      { kind: 'p', text: "Les présentes Conditions Générales de Parrainage, ci après désignées « CGP », définissent les conditions de souscription, de fonctionnement et d'utilisation du programme." },
+      { kind: 'p', text: "Les présentes Conditions Générales de Parrainage, ci-après désignées « CGP », définissent les conditions de souscription, de fonctionnement et d'utilisation du programme." },
     ],
   },
   {
@@ -69,7 +79,7 @@ export const termsArticles: TermsArticle[] = [
           'une promesse de rendement ou un placement financier.',
         ],
       },
-      { kind: 'p', text: "Le pied de vigne parrainé est symbolique. Il n'est pas nécessairement identifié individuellement, marqué au nom du parrain ou réservé exclusivement à celui ci." },
+      { kind: 'p', text: "Le pied de vigne parrainé est symbolique. Il n'est pas nécessairement identifié individuellement, marqué au nom du parrain ou réservé exclusivement à celui-ci." },
       { kind: 'p', text: 'Le parrainage donne accès aux avantages et prestations décrits dans les présentes CGP, selon les modalités, limites et disponibilités indiquées.' },
     ],
   },
@@ -97,11 +107,15 @@ export const termsArticles: TermsArticle[] = [
         items: [
           'les avantages et prestations de la formule cadeau choisie ;',
           'les bouteilles de vin incluses dans cette formule ;',
-          "le tee shirt, lorsqu'il fait partie de la formule choisie ;",
-          "les frais d'expédition des bouteilles et, le cas échéant, du tee shirt.",
+          "le tee-shirt, lorsqu'il fait partie de la formule choisie ;",
+          // Aligné sur le site. Document : « les frais d'expédition des bouteilles et, le cas échéant, du tee-shirt. »
+          "les frais d'expédition des bouteilles et, le cas échéant, du tee-shirt, pour une livraison en France métropolitaine.",
         ],
       },
-      { kind: 'p', text: "Aucun frais d'expédition supplémentaire n'est facturé pour l'envoi des produits inclus dans le parrainage à l'adresse indiquée lors de la commande, sous réserve des éventuels frais supplémentaires rendus nécessaires par une erreur d'adresse ou une demande particulière du parrain." },
+      // Aligné sur le site. Document : « […] à l'adresse indiquée lors de la commande, sous réserve […] », sans distinction de destination.
+      { kind: 'p', text: "Aucun frais d'expédition supplémentaire n'est facturé pour l'envoi des produits inclus dans le parrainage à l'adresse indiquée lors de la commande lorsqu'elle est située en France métropolitaine, sous réserve des éventuels frais supplémentaires rendus nécessaires par une erreur d'adresse ou une demande particulière du parrain." },
+      // Aligné sur le site : paragraphe absent du document. Il reprend `deliveryZone` et `deliveryExtra` de `content.ts`.
+      { kind: 'p', text: "Les produits sont expédiés uniquement en France, en Belgique et au Luxembourg. Des frais de livraison supplémentaires s'appliquent pour la Belgique, le Luxembourg et l'outre-mer." },
       { kind: 'p', text: "Le prix est payable au moment de la souscription, selon les moyens de paiement proposés par l'Organisateur." },
       { kind: 'p', text: "La commande n'est définitive qu'après encaissement du paiement, sauf disposition contraire expressément convenue." },
       { kind: 'p', text: "Le prix applicable est celui affiché au moment de la souscription. Toute modification ultérieure du tarif ne s'applique pas aux parrainages déjà souscrits." },
@@ -125,7 +139,8 @@ export const termsArticles: TermsArticle[] = [
     title: 'Formules cadeau incluses',
     blocks: [
       { kind: 'p', text: 'Au moment de la souscription, le parrain choisit une formule parmi les deux options suivantes.' },
-      { kind: 'sub', title: '6.1. Formule A : Découverte des vins' },
+      // Aligné sur le site. Document : « 6.1. Formule A – Découverte des vins ».
+      { kind: 'sub', title: '6.1. Formule Découverte' },
       { kind: 'p', text: 'Cette formule comprend :' },
       {
         kind: 'list',
@@ -135,13 +150,14 @@ export const termsArticles: TermsArticle[] = [
           'un repas pour cette même personne lors de la journée de vendanges.',
         ],
       },
-      { kind: 'sub', title: '6.2. Formule B : Découverte et textile' },
+      // Aligné sur le site. Document : « 6.2. Formule B – Découverte et textile ».
+      { kind: 'sub', title: '6.2. Formule Domaine' },
       { kind: 'p', text: 'Cette formule comprend :' },
       {
         kind: 'list',
         items: [
           'trois bouteilles de vin du Château Moncassin ;',
-          'un tee shirt Château Moncassin, dans la limite des tailles disponibles ;',
+          'un tee-shirt Château Moncassin, dans la limite des tailles disponibles ;',
           'une journée de vendanges au Domaine pour une personne ;',
           'un repas pour cette même personne lors de la journée de vendanges.',
         ],
@@ -151,9 +167,10 @@ export const termsArticles: TermsArticle[] = [
       { kind: 'p', text: "Une fois la commande validée, le choix ne peut être modifié, sauf accord exprès de l'Organisateur ou lorsque les circonstances imposent une solution de remplacement." },
       { kind: 'p', text: 'Les références, millésimes et compositions des assortiments de vins sont déterminés par le Domaine en fonction de ses stocks et de sa sélection.' },
       { kind: 'p', text: "En cas d'indisponibilité d'une référence, l'Organisateur pourra proposer une bouteille de remplacement de valeur et de qualité comparables." },
-      { kind: 'p', text: 'Le tee shirt est fourni dans une taille choisie par le parrain parmi les tailles disponibles au moment de la commande.' },
-      { kind: 'p', text: "Les bouteilles et le tee shirt sont expédiés à l'adresse communiquée par le parrain ou remis au Domaine, selon les modalités proposées lors de la commande." },
-      { kind: 'p', text: "Les frais d'expédition des produits inclus dans la formule sont compris dans le prix de 150 € TTC." },
+      { kind: 'p', text: 'Le tee-shirt est fourni dans une taille choisie par le parrain parmi les tailles disponibles au moment de la commande.' },
+      { kind: 'p', text: "Les bouteilles et le tee-shirt sont expédiés à l'adresse communiquée par le parrain ou remis au Domaine, selon les modalités proposées lors de la commande." },
+      // Aligné sur le site. Document : « […] sont compris dans le prix de 150 € TTC. »
+      { kind: 'p', text: "Les frais d'expédition des produits inclus dans la formule sont compris dans le prix de 150 € TTC pour une livraison en France métropolitaine, dans les conditions de l'article 4." },
       { kind: 'p', text: "Les avantages ne peuvent être convertis en espèces ni échangés contre d'autres produits ou services du Domaine, sous réserve des droits légaux du consommateur et des dispositions relatives à l'indisponibilité ou à l'inexécution d'une prestation." },
     ],
   },
@@ -250,7 +267,7 @@ export const termsArticles: TermsArticle[] = [
         items: [
           'au droit légal de rétractation applicable aux contrats conclus à distance ou hors établissement, lorsque ce droit existe ;',
           "aux droits du consommateur en cas de défaut de conformité, d'inexécution ou de manquement de l'Organisateur ;",
-          "aux obligations légales de remboursement ou de résolution du contrat lorsque celles ci s'imposent ;",
+          "aux obligations légales de remboursement ou de résolution du contrat lorsque celles-ci s'imposent ;",
           "aux solutions applicables en cas d'annulation ou d'impossibilité d'exécution imputable à l'Organisateur.",
         ],
       },
@@ -261,12 +278,12 @@ export const termsArticles: TermsArticle[] = [
     number: 12,
     title: 'Droit de rétractation',
     blocks: [
-      { kind: 'p', text: 'Lorsque le parrainage est souscrit à distance ou hors établissement par un consommateur, celui ci bénéficie, en principe, du droit légal de rétractation prévu par le Code de la consommation, dans les conditions et délais applicables.' },
+      { kind: 'p', text: 'Lorsque le parrainage est souscrit à distance ou hors établissement par un consommateur, celui-ci bénéficie, en principe, du droit légal de rétractation prévu par le Code de la consommation, dans les conditions et délais applicables.' },
       { kind: 'p', text: 'Le délai de rétractation est généralement de quatorze jours à compter de la conclusion du contrat de service, sous réserve des règles propres aux prestations incluses et des exceptions prévues par la loi.' },
-      { kind: 'p', text: "L'exercice du droit de rétractation s'effectue par une déclaration dénuée d'ambiguïté adressée à l'Organisateur, par courrier ou par email, ou au moyen du formulaire de rétractation mis à disposition lorsque cela est applicable." },
+      { kind: 'p', text: "L'exercice du droit de rétractation s'effectue par une déclaration dénuée d'ambiguïté adressée à l'Organisateur, par courrier ou par e-mail, ou au moyen du formulaire de rétractation mis à disposition lorsque cela est applicable." },
       { kind: 'p', text: "Lorsque le consommateur demande expressément que l'exécution d'une prestation commence avant la fin du délai de rétractation, les conséquences prévues par la réglementation lui sont communiquées avant son accord." },
       { kind: 'p', text: "Le droit de rétractation peut être soumis à des exceptions légales, notamment pour certaines prestations de loisirs devant être fournies à une date ou à une période déterminée. L'application d'une exception doit être vérifiée au regard de la prestation concernée." },
-      { kind: 'p', text: "Le fait que les bouteilles ou le tee shirt aient été expédiés, ou que certains avantages aient été utilisés, ne permet pas à lui seul d'écarter les droits impératifs du consommateur." },
+      { kind: 'p', text: "Le fait que les bouteilles ou le tee-shirt aient été expédiés, ou que certains avantages aient été utilisés, ne permet pas à lui seul d'écarter les droits impératifs du consommateur." },
       { kind: 'p', text: 'Les modalités précises de rétractation et le formulaire applicable sont communiqués au souscripteur avant la validation de sa commande.' },
     ],
   },
@@ -276,7 +293,7 @@ export const termsArticles: TermsArticle[] = [
     blocks: [
       { kind: 'p', text: "L'Organisateur peut adapter les modalités pratiques du programme lorsque cela est nécessaire à son fonctionnement, à la sécurité des participants ou aux contraintes d'exploitation du vignoble." },
       { kind: 'p', text: 'Toute modification substantielle des prestations ou des avantages déjà souscrits est portée à la connaissance du parrain et ne peut porter atteinte aux droits légalement acquis.' },
-      { kind: 'p', text: "En cas d'indisponibilité définitive d'un avantage inclus, l'Organisateur pourra proposer une prestation de remplacement équivalente, sous réserve de l'accord du parrain lorsque celui ci est requis." },
+      { kind: 'p', text: "En cas d'indisponibilité définitive d'un avantage inclus, l'Organisateur pourra proposer une prestation de remplacement équivalente, sous réserve de l'accord du parrain lorsque celui-ci est requis." },
       { kind: 'p', text: "À défaut de solution acceptable, les conséquences contractuelles de l'impossibilité d'exécution sont déterminées conformément au droit applicable." },
     ],
   },
@@ -286,7 +303,7 @@ export const termsArticles: TermsArticle[] = [
     blocks: [
       { kind: 'p', text: "Le participant aux vendanges s'engage à respecter les consignes de sécurité, les instructions du personnel et les règles applicables au Domaine." },
       { kind: 'p', text: 'Il doit signaler toute situation susceptible de compromettre sa sécurité ou celle des autres participants.' },
-      { kind: 'p', text: "L'Organisateur ne saurait être tenu responsable des conséquences d'un comportement imprudent, du non respect des consignes ou de la communication d'informations inexactes par le participant, dans les limites prévues par la loi." },
+      { kind: 'p', text: "L'Organisateur ne saurait être tenu responsable des conséquences d'un comportement imprudent, du non-respect des consignes ou de la communication d'informations inexactes par le participant, dans les limites prévues par la loi." },
       { kind: 'p', text: "Le parrain est responsable de l'utilisation de ses identifiants et codes promotionnels. Il doit signaler sans délai à l'Organisateur toute utilisation non autorisée dont il a connaissance." },
       { kind: 'p', text: "Aucune stipulation des présentes CGP n'a pour effet d'exclure ou de limiter une responsabilité qui ne peut légalement être exclue ou limitée." },
     ],
@@ -307,7 +324,7 @@ export const termsArticles: TermsArticle[] = [
     title: 'Réclamations et médiation',
     blocks: [
       { kind: 'p', text: 'Toute réclamation concernant le parrainage peut être adressée à :' },
-      { kind: 'lines', lines: ['SAS CMEV, Château Moncassin', '133 route du Lac', '47700 Leyritz Moncassin', 'Email : contact@chateaumoncassin.com', 'Téléphone : 06 37 23 79 69'] },
+      { kind: 'lines', lines: ['SAS CMEV – Château Moncassin', '133 route du Lac', '47700 Leyritz-Moncassin', 'E-mail : contact@chateaumoncassin.com', 'Téléphone : 06 37 23 79 69'] },
       { kind: 'p', text: "L'Organisateur s'efforcera de rechercher une solution amiable à toute difficulté relative à l'application des présentes CGP." },
       { kind: 'p', text: "Conformément aux dispositions applicables du Code de la consommation, le consommateur peut, après avoir adressé une réclamation écrite à l'Organisateur et en l'absence de résolution amiable, recourir gratuitement au médiateur de la consommation dont les coordonnées doivent être communiquées dans les documents contractuels :" },
       { kind: 'p', text: 'Médiateur de la consommation : {todo}.' },

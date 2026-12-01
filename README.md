@@ -136,7 +136,7 @@ Les champs manquants s'affichent « À compléter » en rouge sur les pages conc
 
 - `src/data/site.ts` : capital, siège (les conditions générales le donnent sans commune), SIRET, TVA, directeur de la publication, hébergeur. Le RCS, l'email et le téléphone viennent des conditions générales ; l'email fait aussi apparaître le bouton « Me prévenir à la réouverture » et le lien d'aide du certificat
 - Texte de la page « Le Cercle est complet » (`closed` dans `content.ts`), à valider par le château
-- Conditions générales de parrainage (page `conditions`, texte dans `src/data/conditions.ts`) : date de mise en application et médiateur de la consommation. Trois points du texte ne correspondent pas encore au site : les frais d'envoi (article 4, aucun supplément ; le site en annonce hors métropole), le nom des formules (A et B ; « Découverte » et « Domaine » sur le site) et les modalités de rétractation avec leur formulaire (article 12), que le site ne fournit pas
+- Conditions générales de parrainage (page `conditions`, texte dans `src/data/conditions.ts`) : date de mise en application et médiateur de la consommation. Deux points ont été alignés sur le site et restent à faire valider par le château, qui a signé une autre rédaction : les frais d'envoi (articles 4 et 6, compris en France métropolitaine seulement) et le nom des formules (« Découverte » et « Domaine » au lieu de A et B). Deux promesses du texte ne sont pas tenues par le site : les modalités de rétractation avec leur formulaire (article 12) et le code promotionnel personnel de la boutique en ligne (article 8.2), que ni le site ni les emails n'envoient
 - Durée de conservation des données de commande (page `confidentialite`)
 - Identifiants du contrat Up2pay e-Transactions pour ce site et clé publique de la banque (voir Paiement)
 - Durée de conservation des commandes enregistrées par l'API (aucune purge automatique pour l'instant)
@@ -151,7 +151,7 @@ Les champs manquants s'affichent « À compléter » en rouge sur les pages conc
 ## Règles éditoriales et visuelles
 
 - Deux polices : Vidaloka pour les titres et les grands chiffres (graisse 400 uniquement), Manrope pour le texte (graisses de 200 à 700). Pas d'italique.
-- Pas de trait d'union dans les textes affichés : on écrit « tee shirt » et les questions évitent l'inversion du sujet.
+- Pas de trait d'union dans les textes affichés : on écrit « tee shirt » et les questions évitent l'inversion du sujet. Seule exception, les conditions générales de parrainage, qui gardent l'orthographe du document du château.
 - Tailles de texte et espacements limités aux paliers définis dans `src/styles/tokens.css`.
 - Toutes les transitions utilisent la courbe `cubic-bezier(0.32, 0.72, 0, 1)`.
 - Mention obligatoire (loi Évin) dans le pied de page, le menu et la porte d'âge : « L'abus d'alcool est dangereux pour la santé. À consommer avec modération. »
